@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Split Text to JSON Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ===== Styles ===== */
+        body {
+            background: #f0f2f5;
+            font-family: 'Khmer OS', 'Noto Sans Khmer', Arial, sans-serif;
+        }
+        .main-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #F1F5F9;
+            padding: 1.5rem 1.75rem;
+        }
+        .card-header h3 {
+            font-weight: 700;
+            color: #0F172A;
+        }
+        .card-header p {
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+        .card-body {
+            padding: 1.75rem;
+        }
+        .upload-area {
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .upload-area:hover {
+            border-color: #6366F1;
+            background: #EEF2FF;
+        }
+        .upload-area i {
+            font-size: 2.5rem;
+            color: #94A3B8;
+            margin-bottom: 0.5rem;
+        }
+        .upload-area h6 {
+            font-weight: 600;
+            color: #0F172A;
+        }
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #F1F5F9;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+        .file-info.show {
+            display: flex;
+        }
+        .text-area {
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 15px;
+            min-height: 200px;
+            resize: vertical;
+            transition: 0.2s;
+            background: #FAFBFC;
+            width: 100%;
+        }
+        .text-area:focus {
+            outline: none;
+            border-color: #6366F1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+        }
+        .split-options {
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            border: 1px solid #E2E8F0;
+        }
+        .split-options label {
+            font-weight: 500;
+            font-size: 13px;
+            color: #0F172A;
+        }
+        .form-select, .form-control {
+            border-radius: 12px;
+            border: 2px solid #E2E8F0;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+        .form-select:focus, .form-control:focus {
+            border-color: #6366F1;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+        }
+        .btn-primary {
+            background: #6366F1;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .btn-primary:hover {
+            background: #4F46E5;
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .btn-outline-secondary {
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .segment-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 0.5rem;
+            border: 1px solid #E2E8F0;
+        }
+        .segment-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 10px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
+        }
+        .segment-item:last-child {
+            border-bottom: none;
+        }
+        .segment-item .index {
+            color: #6366F1;
+            font-weight: 600;
+            min-width: 40px;
+            font-size: 12px;
+        }
+        .segment-item .text {
+            flex: 1;
+            word-break: break-word;
+        }
+        .segment-item .length {
+            color: #94A3B8;
+            font-size: 11px;
+            min-width: 40px;
+            text-align: right;
+        }
+        .segment-count-badge {
+            display: inline-block;
+            background: #6366F1;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .json-output {
+            background: #1E293B;
+            color: #E2E8F0;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .json-wrapper {
+            position: relative;
+        }
+        .filter-info {
+            background: #E0E7FF;
+            color: #4338CA;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .badge-skipped {
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-scissors me-2"></i>Split Text to JSON Tool</h3>
+            <p class="mb-0 opacity-75">បំបែកអត្ថបទទៅជាទម្រង់ JSON សម្រាប់ TTS</p>
+        </div>
+        <div class="card-body">
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <i class="fa-solid fa-cloud-upload-alt"></i>
+                <h6>Click to upload text file (.txt)</h6>
+                <p class="small text-muted mb-0">or drag and drop</p>
+                <input type="file" id="fileInput" accept=".txt" style="display:none;">
+            </div>
+
+            <div id="fileInfo" class="file-info">
+                <span id="fileNameDisplay">file.txt</span>
+                <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="removeFile()">
+                    <i class="fa-regular fa-trash-can"></i> Remove
+                </button>
+            </div>
+
+            <!-- Or Paste Text -->
+            <div class="mt-3">
+                <label class="fw-semibold small">Or paste your text here:</label>
+                <textarea id="textContent" class="text-area" placeholder="Paste your text here..."></textarea>
+            </div>
+
+            <!-- Filter Info -->
+            <div class="filter-info">
+                <i class="fa-regular fa-circle-check me-1"></i>
+                ប្រព័ន្ធនឹងច្រោះយកតែបន្ទាត់ដែលមានអក្សរខ្មែរ/ចិន/អង់គ្លេស និងរំលងបន្ទាត់ដែលមានតែលេខ ពេលវេលា ឬសញ្ញាវណ្ណយុត្តិ (។ ! ? . ,)
+            </div>
+
+            <!-- Split Options -->
+            <div class="split-options" id="splitOptions">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="small fw-semibold">Split Mode</label>
+                        <select id="splitMode" class="form-select" onchange="updatePreview()">
+                            <option value="sentence">Auto (by sentence)</option>
+                            <option value="char">By character count</option>
+                            <option value="word">By word count</option>
+                            <option value="none">No split (one chunk)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-semibold">Max length</label>
+                        <input type="number" id="maxLength" class="form-control" value="50" min="5" max="500" onchange="updatePreview()">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-semibold">&nbsp;</label>
+                        <div>
+                            <span class="segment-count-badge" id="segmentCountBadge">0 segments</span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-semibold">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="applySplit()">
+                            <i class="fa-solid fa-play me-1"></i> Split
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2 text-muted small">
+                    <i class="fa-regular fa-circle-info me-1"></i>
+                    <span id="splitInfo">Auto-split by sentences (។ ! ? .)</span>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div id="previewSection" style="display:none;" class="mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="fa-regular fa-list me-2"></i>Preview</h6>
+                    <span id="totalSegments" class="text-muted small">0 segments</span>
+                </div>
+                <div id="segmentsPreview" class="segment-list"></div>
+            </div>
+
+            <!-- JSON Output -->
+            <div id="jsonOutputSection" style="display:none;" class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="fa-regular fa-code me-2"></i>JSON Output</h6>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="downloadJSON()">
+                            <i class="fa-solid fa-download me-1"></i> Download
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="copyJSON()">
+                            <i class="fa-regular fa-copy me-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                <div class="json-wrapper">
+                    <div class="json-output" id="jsonOutput"></div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-outline-secondary" onclick="clearAll()">
+                    <i class="fa-regular fa-trash-can me-1"></i> Clear All
+                </button>
+                <button class="btn btn-primary" onclick="applySplit()">
+                    <i class="fa-solid fa-scissors me-1"></i> Split Text
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let rawText = '';
+let segments = [];
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#6366F1';
+    uploadArea.style.background = '#EEF2FF';
+});
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '#CBD5E1';
+    uploadArea.style.background = '#F8FAFC';
+});
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#CBD5E1';
+    uploadArea.style.background = '#F8FAFC';
+    if (e.dataTransfer.files.length > 0) {
+        handleFile(e.dataTransfer.files[0]);
+    }
+});
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+    }
+});
+
+function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        rawText = e.target.result;
+        document.getElementById('textContent').value = rawText;
+        document.getElementById('fileNameDisplay').textContent = file.name;
+        document.getElementById('fileInfo').classList.add('show');
+        updatePreview();
+    };
+    reader.readAsText(file);
+}
+
+function removeFile() {
+    document.getElementById('fileInfo').classList.remove('show');
+    document.getElementById('textContent').value = '';
+    rawText = '';
+    fileInput.value = '';
+    updatePreview();
+}
+
+// ============================================================
+// FILTER FUNCTIONS
+// ============================================================
+function isValidText(text) {
+    if (!text || !text.trim()) return false;
+    
+    const trimmed = text.trim();
+    
+    // រំលងបន្ទាត់ដែលចាប់ផ្តើមដោយ [001], [002] ...
+    if (/^\[\d+\]/.test(trimmed)) return false;
+    
+    // រំលងបន្ទាត់ដែលមានតែពេលវេលា (ឧ. 127.30s - 128.30s)
+    if (/^\d+\.\d+s\s*[-–]\s*\d+\.\d+s/.test(trimmed)) return false;
+    
+    // រំលងបន្ទាត់ដែលមានតែលេខ និងសញ្ញា (ឧ. 127., 128., 30s)
+    if (/^[\d\s\.\,\:\;\-]+$/.test(trimmed)) return false;
+    
+    // រំលងបន្ទាត់ដែលខ្លីពេក (តិចជាង 2 តួ)
+    if (trimmed.length < 2) return false;
+    
+    // ពិនិត្យមើលថាមានអក្សរខ្មែរ ចិន ឬអង់គ្លេស
+    const hasKhmer = /[\u1780-\u17FF]/.test(trimmed);
+    const hasChinese = /[\u4e00-\u9fff]/.test(trimmed);
+    const hasEnglish = /[a-zA-Z]/.test(trimmed);
+    
+    return hasKhmer || hasChinese || hasEnglish;
+}
+
+function isPunctuationOnly(text) {
+    if (!text || !text.trim()) return true;
+    const trimmed = text.trim();
+    
+    // បើមានតែសញ្ញាវណ្ណយុត្តិ
+    const punctuationOnly = /^[\s\.\,\!\?\;\:\'\"\(\)\[\]\{\}\-\—\…]+$/.test(trimmed);
+    
+    // បើខ្លីពេក (តិចជាង 2 តួ) ហើយមិនមែនជាអក្សរ
+    if (trimmed.length < 2 && !/[a-zA-Z\u1780-\u17FF\u4e00-\u9fff]/.test(trimmed)) {
+        return true;
+    }
+    
+    return punctuationOnly;
+}
+
+// ============================================================
+// SPLIT FUNCTIONS
+// ============================================================
+function splitBySentences(text) {
+    const endings = /(?<=[។៕?!.?!\n])\s*/g;
+    let parts = text.split(endings).filter(s => s.trim().length > 0);
+    if (parts.length === 0) parts = [text];
+    return parts;
+}
+
+function splitByChar(text, maxLen) {
+    const words = text.split(/\s+/);
+    const parts = [];
+    let current = '';
+    for (const word of words) {
+        if ((current + ' ' + word).length > maxLen) {
+            if (current) parts.push(current.trim());
+            current = word;
+        } else {
+            current += (current ? ' ' : '') + word;
+        }
+    }
+    if (current) parts.push(current.trim());
+    return parts.length > 0 ? parts : [text];
+}
+
+function splitByWord(text, maxWords) {
+    const words = text.split(/\s+/);
+    const parts = [];
+    for (let i = 0; i < words.length; i += maxWords) {
+        parts.push(words.slice(i, i + maxWords).join(' '));
+    }
+    return parts.length > 0 ? parts : [text];
+}
+
+// ============================================================
+// APPLY SPLIT
+// ============================================================
+function applySplit() {
+    const text = document.getElementById('textContent').value;
+    if (!text || !text.trim()) {
+        alert('Please enter or upload some text first.');
+        return;
+    }
+
+    rawText = text;
+    const mode = document.getElementById('splitMode').value;
+    const maxLen = parseInt(document.getElementById('maxLength').value) || 50;
+    
+    // បំបែកជាបន្ទាត់
+    let lines = text.split('\n').map(line => line.trim()).filter(line => line);
+    
+    // ត្រងយកតែបន្ទាត់ដែលមានអត្ថបទត្រឹមត្រូវ
+    let filteredLines = lines.filter(line => {
+        if (!isValidText(line)) return false;
+        if (isPunctuationOnly(line)) return false;
+        return true;
+    });
+    
+    // បើគ្មានអត្ថបទណាមួយ ប្រើអត្ថបទទាំងអស់
+    if (filteredLines.length === 0) {
+        filteredLines = [text];
+    }
+    
+    // បញ្ចូលអត្ថបទដែលបានត្រងចូលគ្នា
+    const cleanText = filteredLines.join(' ');
+    
+    // អនុវត្តការបំបែក
+    let parts = [];
+    switch(mode) {
+        case 'sentence':
+            parts = splitBySentences(cleanText);
+            document.getElementById('splitInfo').textContent = 'Auto-split by sentences (។ ! ? .)';
+            break;
+        case 'char':
+            parts = splitByChar(cleanText, maxLen);
+            document.getElementById('splitInfo').textContent = `Split by character count (max ${maxLen} chars)`;
+            break;
+        case 'word':
+            parts = splitByWord(cleanText, maxLen);
+            document.getElementById('splitInfo').textContent = `Split by word count (max ${maxLen} words)`;
+            break;
+        case 'none':
+            parts = [cleanText];
+            document.getElementById('splitInfo').textContent = 'No split - one chunk only';
+            break;
+        default:
+            parts = splitBySentences(cleanText);
+    }
+
+    // ត្រងចេញអត្ថបទដែលមានតែសញ្ញា
+    segments = parts.map((text, index) => ({
+        text: text.trim()
+    })).filter(seg => {
+        if (!seg.text || seg.text.length === 0) return false;
+        if (isPunctuationOnly(seg.text)) return false;
+        return true;
+    });
+
+    // ធ្វើបច្ចុប្បន្នភាព UI
+    document.getElementById('segmentCountBadge').textContent = `${segments.length} segments`;
+    document.getElementById('totalSegments').textContent = `${segments.length} segments`;
+    renderPreview();
+    renderJSON();
+    document.getElementById('previewSection').style.display = 'block';
+    document.getElementById('jsonOutputSection').style.display = 'block';
+}
+
+function updatePreview() {
+    const text = document.getElementById('textContent').value.trim();
+    if (!text) {
+        document.getElementById('segmentCountBadge').textContent = '0 segments';
+        return;
+    }
+
+    // ត្រងអត្ថបទ
+    let lines = text.split('\n').map(line => line.trim()).filter(line => line);
+    let filteredLines = lines.filter(line => {
+        if (!isValidText(line)) return false;
+        if (isPunctuationOnly(line)) return false;
+        return true;
+    });
+    if (filteredLines.length === 0) filteredLines = [text];
+    const cleanText = filteredLines.join(' ');
+
+    const mode = document.getElementById('splitMode').value;
+    const maxLen = parseInt(document.getElementById('maxLength').value) || 50;
+    let parts = [];
+
+    switch(mode) {
+        case 'sentence': parts = splitBySentences(cleanText); break;
+        case 'char': parts = splitByChar(cleanText, maxLen); break;
+        case 'word': parts = splitByWord(cleanText, maxLen); break;
+        case 'none': parts = [cleanText]; break;
+        default: parts = splitBySentences(cleanText);
+    }
+
+    // ត្រងចេញអត្ថបទដែលមានតែសញ្ញា
+    const validParts = parts.filter(p => {
+        if (!p || p.trim().length === 0) return false;
+        if (isPunctuationOnly(p)) return false;
+        return true;
+    });
+
+    document.getElementById('segmentCountBadge').textContent = `${validParts.length} segments`;
+}
+
+function renderPreview() {
+    const container = document.getElementById('segmentsPreview');
+    const previewItems = segments.slice(0, 100);
+    container.innerHTML = previewItems.map((seg, idx) => `
+        <div class="segment-item">
+            <span class="index">#${idx + 1}</span>
+            <span class="text">${escapeHtml(seg.text)}</span>
+            <span class="length">${seg.text.length} chars</span>
+        </div>
+    `).join('');
+
+    if (segments.length > 100) {
+        container.innerHTML += `
+            <div class="segment-item text-muted" style="justify-content:center; font-size:12px; border-bottom:none;">
+                ... and ${segments.length - 100} more segments
+            </div>
+        `;
+    }
+}
+
+function renderJSON() {
+    const output = document.getElementById('jsonOutput');
+    output.textContent = JSON.stringify(segments, null, 2);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ============================================================
+// DOWNLOAD & COPY
+// ============================================================
+function downloadJSON() {
+    if (segments.length === 0) {
+        alert('Please split some text first.');
+        return;
+    }
+
+    const json = JSON.stringify(segments, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tts_segments_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function copyJSON() {
+    if (segments.length === 0) {
+        alert('Please split some text first.');
+        return;
+    }
+
+    const json = JSON.stringify(segments, null, 2);
+    navigator.clipboard.writeText(json).then(() => {
+        const btn = document.querySelector('.btn-success');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-regular fa-check me-1"></i> Copied!';
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+        }, 2000);
+    }).catch(() => {
+        const textarea = document.createElement('textarea');
+        textarea.value = json;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('JSON copied to clipboard!');
+    });
+}
+
+function clearAll() {
+    document.getElementById('textContent').value = '';
+    document.getElementById('fileInfo').classList.remove('show');
+    document.getElementById('previewSection').style.display = 'none';
+    document.getElementById('jsonOutputSection').style.display = 'none';
+    document.getElementById('segmentCountBadge').textContent = '0 segments';
+    segments = [];
+    rawText = '';
+    fileInput.value = '';
+}
+
+// ============================================================
+// AUTO SPLIT ON INPUT
+// ============================================================
+document.getElementById('textContent').addEventListener('input', function() {
+    if (this.value.trim()) {
+        updatePreview();
+    } else {
+        document.getElementById('segmentCountBadge').textContent = '0 segments';
+    }
+});
+</script>
+<script src="/static/js/i18n.js"></script>
+</body>
+</html>

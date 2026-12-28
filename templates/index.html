@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Video Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-w: 272px;
+            --sidebar-collapsed-w: 76px;
+            --header-h: 64px;
+
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-soft: #EEF2FF;
+            --secondary: #8B5CF6;
+
+            --sidebar-bg: #0B1120;
+            --sidebar-surface: #131C31;
+            --sidebar-border: rgba(148, 163, 184, 0.14);
+            --sidebar-text: #CBD5E1;
+            --sidebar-muted: #64748B;
+            --sidebar-hover: rgba(148, 163, 184, 0.1);
+            --sidebar-active-bg: rgba(99, 102, 241, 0.18);
+            --sidebar-active-text: #FFFFFF;
+
+            --canvas-bg: #F1F5F9;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            inline-size: 100%;
+            block-size: 100dvh;
+            overflow: hidden;
+            font-family: 'Inter', 'Noto Sans Khmer', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--canvas-bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== ACCESSIBILITY UTILITIES ===== */
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            inline-size: 1px !important;
+            block-size: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        .skip-link:focus-visible {
+            position: fixed;
+            inset-block-start: 12px;
+            inset-inline-start: 12px;
+            z-index: 9999;
+            padding: 0.65rem 1.1rem;
+            background: var(--primary);
+            color: #FFFFFF;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            box-shadow: var(--shadow-lg);
+            outline: 3px solid #FFFFFF;
+            outline-offset: 2px;
+        }
+
+        :where(a:any-link, button, input, select):focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* ===== APP SHELL GRID ===== */
+        .app-shell {
+            display: grid;
+            grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr);
+            grid-template-areas: "sidebar content";
+            inline-size: 100%;
+            block-size: 100dvh;
+            transition: grid-template-columns 0.22s ease;
+        }
+
+        .app-shell.sidebar-collapsed {
+            grid-template-columns: var(--sidebar-collapsed-w) minmax(0, 1fr);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .app-sidebar {
+            grid-area: sidebar;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            border-inline-end: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            min-block-size: 0;
+            min-inline-size: 0;
+            z-index: 30;
+            user-select: none;
+        }
+
+        .sidebar-header {
+            block-size: var(--header-h);
+            padding-inline: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-block-end: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: #FFFFFF;
+            min-inline-size: 0;
+        }
+
+        .brand-mark {
+            inline-size: 38px;
+            block-size: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: grid;
+            place-items: center;
+            color: #FFFFFF;
+            font-size: 1rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            min-inline-size: 0;
+            line-height: 1.2;
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            font-size: 0.7rem;
+            color: #94A3B8;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .sidebar-icon-btn {
+            inline-size: 32px;
+            block-size: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--sidebar-border);
+            background: transparent;
+            color: #94A3B8;
+            display: inline-grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-icon-btn:hover {
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
+        }
+
+        .mobile-close-btn {
+            display: none;
+        }
+
+        /* Sidebar Profile */
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 0.9rem;
+            margin: 0.75rem 0.75rem 0.25rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(15, 23, 42, 0.75));
+            border: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+        }
+
+        .profile-avatar-wrap {
+            position: relative;
+            inline-size: 46px;
+            block-size: 46px;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar {
+            display: block;
+            inline-size: 100%;
+            block-size: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: 50% 18%;
+            background: #FFFFFF;
+            border: 2px solid rgba(129, 140, 248, 0.75);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.45);
+        }
+
+        .profile-online-dot {
+            position: absolute;
+            inset-block-end: 1px;
+            inset-inline-end: 1px;
+            inline-size: 11px;
+            block-size: 11px;
+            border-radius: 50%;
+            background: #22C55E;
+            border: 2px solid var(--sidebar-bg);
+        }
+
+        .profile-info {
+            min-inline-size: 0;
+            flex: 1 1 auto;
+            line-height: 1.25;
+        }
+
+        .profile-name {
+            color: #FFFFFF;
+            font-size: 0.875rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-role {
+            color: #94A3B8;
+            font-size: 0.72rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-block-start: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Sidebar Search */
+        .sidebar-search {
+            padding: 0.75rem 0.85rem 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box i {
+            position: absolute;
+            inset-inline-start: 0.75rem;
+            color: var(--sidebar-muted);
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            inline-size: 100%;
+            background: var(--sidebar-surface);
+            border: 1px solid var(--sidebar-border);
+            color: #F8FAFC;
+            border-radius: 10px;
+            padding-block: 0.5rem;
+            padding-inline: 2.1rem 2.5rem;
+            font-size: 0.8125rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .search-box input::placeholder {
+            color: #64748B;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            background: #17233B;
+        }
+
+        .search-kbd {
+            position: absolute;
+            inset-inline-end: 0.55rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #64748B;
+            background: rgba(148, 163, 184, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 5px;
+            padding: 1px 5px;
+            pointer-events: none;
+        }
+
+        /* Sidebar Nav */
+        .sidebar-nav {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+            overscroll-behavior: contain;
+            padding: 0.5rem 0.75rem 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+        }
+
+        .nav-group {
+            margin-block-end: 1.1rem;
+        }
+
+        .nav-group-label {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748B;
+            padding-inline: 0.65rem;
+            margin-block-end: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .nav-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-item-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.58rem 0.7rem;
+            border-radius: 10px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-block-size: 40px;
+            transition: background 0.15s, color 0.15s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item-link:hover {
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
+        }
+
+        /* Active indicator: uses left bar + border + bold text (not color alone) */
+        .nav-item-link[aria-current="page"] {
+            background: var(--sidebar-active-bg);
+            color: var(--sidebar-active-text);
+            font-weight: 700;
+            border-color: rgba(99, 102, 241, 0.35);
+        }
+
+        .nav-item-link[aria-current="page"]::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: -1px;
+            inset-block: 7px;
+            inline-size: 3.5px;
+            border-radius: 0 4px 4px 0;
+            background: #818CF8;
+        }
+
+        .nav-icon {
+            inline-size: 28px;
+            block-size: 28px;
+            border-radius: 8px;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--item-accent, #94A3B8);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav-item-link[aria-current="page"] .nav-icon,
+        .nav-item-link:hover .nav-icon {
+            background: color-mix(in srgb, var(--item-accent, #6366F1) 22%, transparent);
+            color: var(--item-accent, #A5B4FC);
+        }
+
+        .nav-label {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .nav-pill {
+            font-size: 0.625rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .nav-pill.hot {
+            background: rgba(139, 92, 246, 0.22);
+            color: #C4B5FD;
+        }
+
+        .nav-pill.new {
+            background: rgba(236, 72, 153, 0.22);
+            color: #F9A8D4;
+        }
+
+        .nav-pill.pro {
+            background: rgba(245, 158, 11, 0.22);
+            color: #FCD34D;
+        }
+
+        .live-dot {
+            inline-size: 7px;
+            block-size: 7px;
+            border-radius: 50%;
+            background: #22C55E;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+            display: none;
+        }
+
+        .nav-item-link.is-loaded .live-dot {
+            display: inline-block;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 0.75rem;
+            border-block-start: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .model-status-card {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: 10px;
+            background: var(--sidebar-surface);
+            border: 1px solid var(--sidebar-border);
+            font-size: 0.75rem;
+        }
+
+        .status-indicator {
+            inline-size: 8px;
+            block-size: 8px;
+            border-radius: 50%;
+            background: #22C55E;
+            flex-shrink: 0;
+        }
+
+        .model-status-info {
+            min-inline-size: 0;
+            flex: 1 1 auto;
+            line-height: 1.25;
+        }
+
+        .model-status-title {
+            color: #94A3B8;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .model-status-val {
+            color: #F8FAFC;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            inline-size: 100%;
+            padding: 0.55rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--sidebar-border);
+            background: rgba(99, 102, 241, 0.14);
+            color: #E0E7FF;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .sidebar-settings-btn:hover {
+            background: rgba(99, 102, 241, 0.28);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #FFFFFF;
+        }
+
+        /* Sidebar Language Switcher (EN / KH) */
+        .sidebar-lang-wrap {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            padding: 3px;
+            border-radius: 10px;
+            background: var(--sidebar-surface);
+            border: 1px solid var(--sidebar-border);
+        }
+
+        .sidebar-lang-btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 0.36rem 0.5rem;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        .sidebar-lang-btn:hover {
+            color: #FFFFFF;
+        }
+
+        .sidebar-lang-btn.is-active {
+            background: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+        }
+
+        .sidebar-lang-compact {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            inline-size: 100%;
+            padding: 0.45rem;
+            border-radius: 10px;
+            border: 1px solid var(--sidebar-border);
+            background: var(--sidebar-surface);
+            color: #E0E7FF;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sidebar-lang-compact:hover {
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
+        }
+
+        /* Collapsed Sidebar State (Desktop) */
+        .app-shell.sidebar-collapsed .brand-text,
+        .app-shell.sidebar-collapsed .profile-info,
+        .app-shell.sidebar-collapsed .sidebar-search,
+        .app-shell.sidebar-collapsed .nav-group-label,
+        .app-shell.sidebar-collapsed .nav-pill,
+        .app-shell.sidebar-collapsed .model-status-info {
+            display: none;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-profile {
+            justify-content: center;
+            padding: 0.5rem;
+            margin: 0.65rem 0.65rem 0.25rem;
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .app-shell.sidebar-collapsed .profile-avatar-wrap {
+            inline-size: 40px;
+            block-size: 40px;
+        }
+
+        .app-shell.sidebar-collapsed .nav-label,
+        .app-shell.sidebar-collapsed .sidebar-settings-btn span {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-header {
+            justify-content: center;
+            padding-inline: 0.5rem;
+        }
+
+        .app-shell.sidebar-collapsed .brand-link {
+            display: none;
+        }
+
+        .app-shell.sidebar-collapsed .nav-item-link {
+            justify-content: center;
+            padding-inline: 0.5rem;
+        }
+
+        .app-shell.sidebar-collapsed .nav-item-link .live-dot {
+            position: absolute;
+            inset-block-start: 6px;
+            inset-inline-end: 8px;
+        }
+
+        .app-shell.sidebar-collapsed .model-status-card {
+            justify-content: center;
+            padding: 0.55rem;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-lang-wrap {
+            display: none;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-lang-compact {
+            display: inline-flex;
+        }
+
+        /* ===== TOP HEADER ===== */
+        .app-header {
+            grid-area: header;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-block-end: 1px solid var(--border);
+            padding-inline: 1.25rem;
+            display: flex;
+            align-items: safe center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-inline-size: 0;
+            z-index: 20;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-inline-size: 0;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            inset-block-start: 12px;
+            inset-inline-start: 12px;
+            z-index: 40;
+            inline-size: 40px;
+            block-size: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow-md);
+            color: var(--text);
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .mobile-menu-btn:hover {
+            background: var(--canvas-bg);
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-inline-size: 0;
+        }
+
+        .header-tool-badge {
+            inline-size: 36px;
+            block-size: 36px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .header-headings {
+            min-inline-size: 0;
+            line-height: 1.2;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-route-pill {
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+        }
+
+        .header-subtitle {
+            margin: 0;
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: safe center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.48rem 0.85rem;
+            min-block-size: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #334155;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .header-btn:hover {
+            background: #F8FAFC;
+            border-color: #CBD5E1;
+            color: var(--text);
+        }
+
+        .header-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .header-btn.primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: #FFFFFF;
+        }
+
+        .header-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ===== MAIN CONTENT WORKSPACE ===== */
+        .app-content {
+            grid-area: content;
+            position: relative;
+            min-block-size: 0;
+            min-inline-size: 0;
+            overflow: hidden;
+            background: var(--canvas-bg);
+        }
+
+        /* Dashboard Home Scroll Region */
+        .dashboard-home {
+            inline-size: 100%;
+            block-size: 100%;
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+            overscroll-behavior: contain;
+            padding: 1.5rem 1.75rem 2.5rem;
+        }
+
+        .dashboard-home[hidden] {
+            display: none;
+        }
+
+        .home-inner {
+            max-inline-size: 1320px;
+            margin-inline: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            position: relative;
+            overflow: clip;
+            border-radius: var(--radius-xl);
+            padding: 1.85rem 2rem;
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #312E81 100%);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            inset-block-start: -80px;
+            inset-inline-end: -60px;
+            inline-size: 280px;
+            block-size: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.38) 0%, rgba(99, 102, 241, 0) 70%);
+            pointer-events: none;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 1;
+            max-inline-size: 640px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E0E7FF;
+            margin-block-end: 0.85rem;
+        }
+
+        .hero-copy h2 {
+            font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .hero-copy p {
+            margin: 0;
+            color: #CBD5E1;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .hero-cta-group {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+        }
+
+        .hero-btn.primary {
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            color: #FFFFFF;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .hero-btn.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.45);
+        }
+
+        .hero-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+        }
+
+        .hero-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* KPI Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-icon {
+            inline-size: 46px;
+            block-size: 46px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .stat-val {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-block-start: 0.2rem;
+        }
+
+        /* Section Header + Category Filter */
+        .section-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .section-bar h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            flex-wrap: balance;
+            gap: 0.45rem;
+        }
+
+        .filter-pill {
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .filter-pill:hover {
+            border-color: #CBD5E1;
+            color: var(--text);
+        }
+
+        .filter-pill[aria-pressed="true"] {
+            background: var(--text);
+            border-color: var(--text);
+            color: #FFFFFF;
+        }
+
+        /* Tools Grid with Subgrid Alignment */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .tool-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: grid;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 0.55rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            position: relative;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: color-mix(in srgb, var(--card-accent, var(--primary)) 55%, var(--border));
+        }
+
+        .tool-card[hidden] {
+            display: none;
+        }
+
+        .tool-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .tool-card-icon {
+            inline-size: 46px;
+            block-size: 46px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            color: #FFFFFF;
+            background: var(--card-gradient, linear-gradient(135deg, var(--primary), var(--secondary)));
+            box-shadow: 0 6px 16px color-mix(in srgb, var(--card-accent, var(--primary)) 28%, transparent);
+        }
+
+        .tool-card-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .tool-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .tool-badge.accent {
+            background: color-mix(in srgb, var(--card-accent, var(--primary)) 12%, transparent);
+            color: var(--card-accent, var(--primary));
+        }
+
+        .tool-card h4 {
+            margin: 0.25rem 0 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tool-card p {
+            margin: 0;
+            font-size: 0.835rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .tool-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-block-start: 0.75rem;
+            margin-block-start: 0.35rem;
+            border-block-start: 1px solid #F1F5F9;
+        }
+
+        .tool-launch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 9px;
+            border: none;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .tool-launch-btn:hover {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .tool-external-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748B;
+            text-decoration: none;
+            padding: 0.35rem 0.55rem;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .tool-external-link:hover {
+            background: #F1F5F9;
+            color: var(--text);
+        }
+
+        /* ===== TOOL WORKSPACE (EMBEDDED IFRAMES) ===== */
+        .tool-workspace {
+            position: relative;
+            inline-size: 100%;
+            block-size: 100%;
+            background: #FFFFFF;
+        }
+
+        .tool-workspace[hidden] {
+            display: none;
+        }
+
+        .tool-frame {
+            display: block;
+            inline-size: 100%;
+            block-size: 100%;
+            border: 0;
+            background: #FFFFFF;
+        }
+
+        .tool-frame[hidden] {
+            display: none;
+        }
+
+        .frame-loader {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(248, 250, 252, 0.92);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            transition: opacity 0.2s ease;
+        }
+
+        .frame-loader[hidden] {
+            display: none;
+        }
+
+        .loader-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.5rem 2rem;
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            inline-size: 28px;
+            block-size: 28px;
+            border-radius: 50%;
+            border: 3px solid #E2E8F0;
+            border-block-start-color: var(--primary);
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== NATIVE SETTINGS DIALOG ===== */
+        dialog.settings-dialog {
+            padding: 0;
+            border: 0;
+            border-radius: 22px;
+            inline-size: min(520px, calc(100dvw - 2rem));
+            max-block-size: calc(100dvh - 2rem);
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+            overflow: hidden;
+            margin: auto;
+        }
+
+        dialog.settings-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+        }
+
+        .dialog-shell {
+            display: flex;
+            flex-direction: column;
+            max-block-size: calc(100dvh - 2rem);
+        }
+
+        .dialog-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 1.5rem;
+            border-block-end: 1px solid #F1F5F9;
+        }
+
+        .dialog-head h2 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dialog-body {
+            padding: 1.4rem 1.5rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .dialog-foot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            padding: 1rem 1.5rem;
+            border-block-start: 1px solid #F1F5F9;
+            background: #F8FAFC;
+        }
+
+        /* ===== MOBILE DRAWER (<= 991px) ===== */
+        .drawer-backdrop {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+
+            .app-shell,
+            .app-shell.sidebar-collapsed {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "content";
+            }
+
+            .mobile-menu-btn {
+                display: inline-grid;
+            }
+
+            .desktop-collapse-btn {
+                display: none;
+            }
+
+            .mobile-close-btn {
+                display: inline-grid;
+            }
+
+            .app-sidebar {
+                position: fixed;
+                inset-block: 0;
+                inset-inline-start: 0;
+                inline-size: min(296px, 84dvw);
+                block-size: 100svh;
+                transform: translateX(-105%);
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+                z-index: 60;
+            }
+
+            .app-sidebar.is-open {
+                transform: translateX(0);
+            }
+
+            .drawer-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.55);
+                backdrop-filter: blur(2px);
+                z-index: 50;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.22s ease;
+            }
+
+            .drawer-backdrop.is-open {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .header-subtitle,
+            .header-status-pill,
+            .header-btn .btn-text-hide-sm {
+                display: none;
+            }
+
+            .dashboard-home {
+                padding: 1.1rem;
+            }
+
+            .hero-banner {
+                padding: 1.35rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @media (forced-colors: active) {
+            .nav-item-link[aria-current="page"] {
+                outline: 2px solid Highlight;
+            }
+
+            .nav-item-link[aria-current="page"]::before {
+                background: Highlight;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+    <div class="app-shell" id="appShell">
+
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="app-sidebar" id="appSidebar" aria-label="Sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="brand-link" data-tool="home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <i class="fa-solid fa-clapperboard"></i>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-title">AI Video </span>
+                        <span class="brand-subtitle"> Studio</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-icon-btn desktop-collapse-btn" id="collapseSidebarBtn"
+                    aria-label="Toggle sidebar width" aria-expanded="true" title="Collapse sidebar">
+                    <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="sidebar-icon-btn mobile-close-btn" id="closeDrawerBtn"
+                    aria-label="Close navigation menu">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-profile" title="AI Video Pro Profile">
+                <div class="profile-avatar-wrap">
+                    <img src="/static/images/profile.jpg" alt="Profile photo" class="profile-avatar" width="46"
+                        height="46">
+                    <span class="profile-online-dot" aria-hidden="true"></span>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name">Tob Chenda </div>
+                    <div class="profile-role">Creator By Me</div>
+                </div>
+            </div>
+
+            <div class="sidebar-search">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <label for="sidebarSearchInput" class="visually-hidden">Filter tools</label>
+                    <input type="search" id="sidebarSearchInput" placeholder="Filter tools..." data-i18n-placeholder="search.placeholder" autocomplete="off">
+                    <span class="search-kbd" aria-hidden="true">/</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary">
+                <div class="nav-group" data-group="tools">
+                    <ul class="nav-list">
+                        <li>
+                            <a href="/" class="nav-item-link" data-tool="home" aria-current="page"
+                                title="Dashboard Home" style="--item-accent: #818CF8;">
+                                <span class="nav-icon" aria-hidden="true"><i
+                                        class="fa-solid fa-table-cells-large"></i></span>
+                                <span class="nav-label" data-i18n="nav.home">Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/translate" class="nav-item-link" data-tool="translate" title="AI Video Translation"
+                                style="--item-accent: #0EA5E9;">
+                                <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-language"></i></span>
+                                <span class="nav-label" data-i18n="nav.translate">Video Translation</span>
+                                <span class="nav-meta">
+                                    <span class="live-dot" title="Active in background"></span>
+                                    <span class="nav-pill new">New</span>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/recap" class="nav-item-link" data-tool="recap" title="Movie Recap"
+                                style="--item-accent: #F59E0B;">
+                                <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
+                                <span class="nav-label" data-i18n="nav.recap">Movie Recap</span>
+                                <span class="nav-meta">
+                                    <span class="live-dot" title="Active in background"></span>
+                                    <span class="nav-pill pro">Pro</span>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/youtube" class="nav-item-link" data-tool="youtube" title="YouTube Downloader"
+                                style="--item-accent: #EF4444;">
+                                <span class="nav-icon" aria-hidden="true"><i class="fa-brands fa-youtube"></i></span>
+                                <span class="nav-label" data-i18n="nav.youtube">YouTube Downloader</span>
+                                <span class="nav-meta"><span class="live-dot"
+                                        title="Active in background"></span></span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-lang-wrap" id="langSwitcher" role="group" aria-label="Language switcher">
+                    <button type="button" class="sidebar-lang-btn is-active" data-lang-choice="en" aria-pressed="true" onclick="AppI18n.setLang('en')">EN</button>
+                    <button type="button" class="sidebar-lang-btn" data-lang-choice="km" aria-pressed="false" onclick="AppI18n.setLang('km')">ខ្មែរ (KH)</button>
+                </div>
+                <button type="button" class="sidebar-lang-compact" title="Switch language (EN / KH)" onclick="AppI18n.toggleLang()">
+                    <span data-lang-compact-label>EN</span>
+                </button>
+                <div class="model-status-card" title="Active Gemini AI model">
+                    <span class="status-indicator" aria-hidden="true"></span>
+                    <div class="model-status-info">
+                        <div class="model-status-title" data-i18n="sidebar.gemini_model">Gemini Model</div>
+                        <div class="model-status-val" id="sidebarGeminiModel">Loading...</div>
+                    </div>
+                </div>
+                <button type="button" class="sidebar-settings-btn" id="sidebarSettingsBtn">
+                    <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    <span data-i18n="sidebar.settings">Settings &amp; Gemini</span>
+                </button>
+            </div>
+        </aside>
+
+        <button type="button" class="mobile-menu-btn" id="openDrawerBtn" aria-label="Open navigation menu"
+            aria-controls="appSidebar" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main id="main-content" class="app-content" tabindex="-1">
+
+            <!-- View 1: Dashboard Home Overview -->
+            <div class="dashboard-home" id="dashboardHome">
+                <div class="home-inner">
+
+                    <!-- Hero Banner -->
+                    <section class="hero-banner" aria-label="Welcome">
+                        <div class="hero-copy">
+                            <div class="hero-eyebrow">
+                                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                                <span data-i18n="hero.eyebrow">All-in-One Creator Workspace</span>
+                            </div>
+                            <h2 data-i18n="hero.title">AI Video Pro Dashboard</h2>
+                        </div>
+                    </section>
+
+                    <!-- Stats Row -->
+                    <section class="stats-grid" aria-label="Usage statistics">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #EEF2FF; color: #6366F1;" aria-hidden="true">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" id="statExtract">0</div>
+                                <div class="stat-label" data-i18n="stat.extract">Texts Extracted</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #ECFDF5; color: #16A34A;" aria-hidden="true">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" id="statTTS">0</div>
+                                <div class="stat-label" data-i18n="stat.tts">Audio Generated</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #F5F3FF; color: #7C3AED;" aria-hidden="true">
+                                <i class="fa-solid fa-film"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" id="statVideos">0</div>
+                                <div class="stat-label" data-i18n="stat.videos">Videos Processed</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #FEF2F2; color: #DC2626;" aria-hidden="true">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" id="statYoutube">0</div>
+                                <div class="stat-label" data-i18n="stat.youtube">YouTube Downloads</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tools Catalog -->
+                    <section aria-labelledby="allToolsHeading">
+                        <div class="section-bar mb-3">
+                            <h3 id="allToolsHeading" data-i18n="home.tools_heading">Available Studio Tools</h3>
+                            <div class="filter-pills" role="group" aria-label="Filter tools by category">
+                                <button type="button" class="filter-pill" data-category="all" aria-pressed="true" data-i18n="filter.all">All Tools (3)</button>
+                                <button type="button" class="filter-pill" data-category="ai-studio" aria-pressed="false" data-i18n="filter.ai_studio">AI Studio</button>
+                                <button type="button" class="filter-pill" data-category="utilities" aria-pressed="false" data-i18n="filter.utilities">Utilities</button>
+                            </div>
+                        </div>
+
+                        <div class="tools-grid" id="toolsGrid">
+                            <!-- Populated cleanly from TOOLS_CONFIG for single source of truth -->
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- View 2: Keep-Alive Embedded Tool Workspace -->
+            <div class="tool-workspace" id="toolWorkspace" hidden>
+                <div class="frame-loader" id="frameLoader" hidden>
+                    <div class="loader-card">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <span id="frameLoaderText">Loading tool...</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== NATIVE SETTINGS DIALOG ==================== -->
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsDialogTitle">
+        <div class="dialog-shell">
+            <div class="dialog-head">
+                <h2 id="settingsDialogTitle">
+                    <i class="fa-solid fa-gear text-primary" aria-hidden="true"></i>
+                    <span data-i18n="settings.title">System Settings &amp; Gemini Version</span>
+                </h2>
+                <button type="button" class="btn-close" id="closeSettingsTopBtn" aria-label="Close settings"></button>
+            </div>
+
+            <div class="dialog-body">
+                <div class="mb-3">
+                    <label for="modalApiKey" class="form-label small fw-bold text-secondary" data-i18n="settings.api_key">Gemini API Key</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="modalApiKey" placeholder="Enter Gemini API Key" data-i18n-placeholder="settings.api_key_placeholder"
+                            autocomplete="off" style="border-radius: 10px 0 0 10px; font-size: 13.5px;">
+                        <button class="btn btn-outline-secondary" type="button" onclick="toggleApiKeyVisibility()"
+                            aria-label="Toggle API key visibility" style="border-radius: 0 10px 10px 0;">
+                            <i class="fa-regular fa-eye" id="toggleApiKeyIcon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="form-text small" style="font-size: 11.5px;" data-i18n="settings.api_key_hint">Saved securely in local config.json.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="modalGeminiModel" class="form-label small fw-bold text-secondary" data-i18n="settings.model_label">Gemini Model Version (Default)</label>
+                    <select class="form-select" id="modalGeminiModel" style="border-radius: 10px; font-size: 13.5px;">
+                        <option value="gemini-3.6-flash">Gemini 3.6 Flash (លឿនបំផុត &amp; ឆ្លាតវៃ - Recommended)
+                        </option>
+                        <option value="gemini-3.5-flash">Gemini 3.5 Flash (លឿន &amp; មានស្ថិរភាព)</option>
+                        <option value="gemini-3.7-flash">Gemini 3.7 Flash (Advanced Reasoning)</option>
+                        <option value="gemini-3.6-pro">Gemini 3.6 Pro (ការគិតស៊ីជម្រៅ)</option>
+                        <option value="gemini-3.5-pro">Gemini 3.5 Pro (វិភាគស៊ីជម្រៅ)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="modalDefaultVoice" class="form-label small fw-bold text-secondary">សំឡេងអ្នកអានសម្រាយរឿង
+                        (Default Narrator Voice)</label>
+                    <select class="form-select" id="modalDefaultVoice" style="border-radius: 10px; font-size: 13.5px;">
+                        <option value="voxcpm-narration">✨ VoxCPM 2 - សម្រាយរឿងភាពយន្ត (Cinematic Pro)</option>
+                        <option value="voxcpm-male">✨ VoxCPM 2 - ប្រុសធម្មជាតិ (Ultra Male Pro)</option>
+                        <option value="voxcpm-female">✨ VoxCPM 2 - ស្រីស្រទន់ (Ultra Female Pro)</option>
+                        <option value="female-narration">Edge TTS - ស្រីសម្រាយរឿង (Sreymom - Fast)</option>
+                        <option value="male-narration">Edge TTS - ប្រុសសម្រាយរឿង (Piseth - Fast)</option>
+                    </select>
+                </div>
+
+                <div class="p-3 mb-3 rounded"
+                    style="background: rgba(99, 102, 241, 0.06); border: 1px dashed rgba(99, 102, 241, 0.3);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small text-primary"><i class="fa-solid fa-wand-magic-sparkles me-1"
+                                aria-hidden="true"></i>VoxCPM 2 AI Speech Server</span>
+                        <span
+                            class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25"
+                            id="voxcpmStatusBadge">API Ready</span>
+                    </div>
+                    <div class="mb-2">
+                        <label for="modalVoxcpmEndpoint" class="form-label small text-secondary fw-semibold mb-1"
+                            style="font-size: 11.5px;">VoxCPM 2 API Endpoint (vLLM / Server)</label>
+                        <input type="text" class="form-control form-control-sm" id="modalVoxcpmEndpoint"
+                            value="http://localhost:8000/v1/audio/speech"
+                            placeholder="http://localhost:8000/v1/audio/speech"
+                            style="border-radius: 8px; font-size: 13px;">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="modalVoxcpmMode" class="form-label small text-secondary fw-semibold mb-1"
+                                style="font-size: 11.5px;">Execution Mode</label>
+                            <select class="form-select form-select-sm" id="modalVoxcpmMode"
+                                style="border-radius: 8px; font-size: 13px;">
+                                <option value="api" selected>API Server (Fast / vLLM)</option>
+                                <option value="local">Local Python Module</option>
+                            </select>
+                        </div>
+                        <div class="col-6 d-flex align-items-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary w-100" id="testVoxcpmBtn"
+                                onclick="testVoxcpmAudio()" style="border-radius: 8px;">
+                                <i class="fa-solid fa-play me-1" aria-hidden="true"></i> តេស្តសំឡេង AI
+                            </button>
+                        </div>
+                    </div>
+                    <div id="voxcpmTestBox" style="display: none;" class="mt-2 p-2 rounded small" aria-live="polite">
+                    </div>
+                </div>
+
+                <div id="testResultBox" style="display: none;" class="p-2 rounded mb-2 small" aria-live="polite"></div>
+
+                <button type="button" class="btn btn-sm btn-outline-info w-100 rounded-pill py-2 fw-semibold"
+                    id="testBtn" onclick="testGeminiConnection()">
+                    <i class="fa-solid fa-vial me-1" aria-hidden="true"></i> ធ្វើតេស្តសាកល្បង Gemini Connection
+                </button>
+            </div>
+
+            <div class="dialog-foot">
+                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3"
+                    id="cancelSettingsBtn" data-i18n="settings.cancel">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-4" onclick="saveModalSettings()">
+                    <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i> <span data-i18n="settings.save">Save Settings</span>
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="/static/js/i18n.js"></script>
+    <script>
+        // ============================================================
+        // UNIFIED TOOL REGISTRY (All Available URLs)
+        // ============================================================
+        const TOOLS = {
+            home: {
+                id: 'home',
+                title: 'Dashboard',
+                subtitle: 'All AI Video Pro tools',
+                route: '/',
+                icon: 'fa-solid fa-table-cells-large',
+                accent: '#6366F1',
+                accentSoft: '#EEF2FF',
+                category: 'overview'
+            },
+            translate: {
+                id: 'translate',
+                title: 'AI Video Translation',
+                subtitle: 'Full auto pipeline: Video/URL → Transcribe → Multi-language Translate → AI Dub + Subtitles → MP4',
+                route: '/translate',
+                icon: 'fa-solid fa-language',
+                accent: '#0EA5E9',
+                accentSoft: '#E0F2FE',
+                gradient: 'linear-gradient(135deg, #4F46E5, #0EA5E9)',
+                badge: 'Auto Pipeline',
+                tag: 'NEW',
+                category: 'ai-studio'
+            },
+            story: {
+                id: 'story',
+                title: 'AI Story & Visual Prompts',
+                subtitle: 'បង្កើតសាច់រឿង & Visual AI Prompts ពី YouTube / TikTok / Video',
+                route: '/story',
+                icon: 'fa-solid fa-wand-magic-sparkles',
+                accent: '#EC4899',
+                accentSoft: '#FCE7F3',
+                gradient: 'linear-gradient(135deg, #7C3AED, #EC4899)',
+                badge: 'Midjourney / FLUX',
+                tag: 'NEW',
+                category: 'ai-studio'
+            },
+            recap: {
+                id: 'recap',
+                title: 'AI Movie Recap & Analysis',
+                subtitle: 'វិភាគសាច់រឿងស៊ីជម្រៅ បកស្រាយអត្ថន័យ និងបង្កើតស្គ្រីបសម្រាយរឿង',
+                route: '/recap',
+                icon: 'fa-solid fa-film',
+                accent: '#F59E0B',
+                accentSoft: '#FEF3C7',
+                gradient: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                badge: 'Gemini AI',
+                tag: 'PRO',
+                category: 'ai-studio'
+            },
+            subtitle: {
+                id: 'subtitle',
+                title: 'Voice to Subtitle (CapCut)',
+                subtitle: 'បម្លែងសំឡេងនិយាយជា Subtitle មាន Timestamp ត្រឹមត្រូវ សម្រាប់ Import ចូល CapCut',
+                route: '/subtitle',
+                icon: 'fa-solid fa-closed-captioning',
+                accent: '#8B5CF6',
+                accentSoft: '#EDE9FE',
+                gradient: 'linear-gradient(135deg, #3B82F6, #8B5CF6)',
+                badge: 'CapCut SRT / VTT',
+                tag: 'HOT',
+                category: 'ai-studio'
+            },
+            dub: {
+                id: 'dub',
+                title: 'Video Dubber',
+                subtitle: 'បញ្ចូលសំឡេងខ្មែរលើវីដេអូ ជាមួយ Timeline Sync, Voiceover & Effects',
+                route: '/dub',
+                icon: 'fa-solid fa-microphone-lines',
+                accent: '#EC1057',
+                accentSoft: '#FFE4E6',
+                gradient: 'linear-gradient(135deg, #EC1057, #8B5CF6)',
+                badge: 'Edge TTS / VoxCPM',
+                tag: 'Studio',
+                category: 'audio-dub'
+            },
+            tts: {
+                id: 'tts',
+                title: 'Text to Speech',
+                subtitle: 'Convert any Khmer or multilingual text into natural AI voiceover audio',
+                route: '/tts',
+                icon: 'fa-solid fa-volume-high',
+                accent: '#16A34A',
+                accentSoft: '#DCFCE7',
+                gradient: 'linear-gradient(135deg, #22C55E, #16A34A)',
+                badge: 'Edge TTS',
+                tag: 'Audio',
+                category: 'audio-dub'
+            },
+            sync: {
+                id: 'sync',
+                title: 'Lip Sync & Audio Sync',
+                subtitle: 'កែសម្រួល Audio Delay & Lip Sync រវាងសំឡេង និងវីដេអូឱ្យត្រូវគ្នា',
+                route: '/sync',
+                icon: 'fa-solid fa-sliders',
+                accent: '#0284C7',
+                accentSoft: '#E0F2FE',
+                gradient: 'linear-gradient(135deg, #0EA5E9, #2563EB)',
+                badge: 'Sync Studio',
+                tag: 'Audio',
+                category: 'audio-dub'
+            },
+            extract: {
+                id: 'extract',
+                title: 'Extract Text',
+                subtitle: 'Extract Chinese or spoken text from any video with accurate timestamps',
+                route: '/extract',
+                icon: 'fa-solid fa-language',
+                accent: '#6366F1',
+                accentSoft: '#EEF2FF',
+                gradient: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+                badge: 'Whisper AI',
+                tag: 'STT',
+                category: 'utilities'
+            },
+            split: {
+                id: 'split',
+                title: 'Split Text to JSON',
+                subtitle: 'បំបែកអត្ថបទវែងជាបំណែកខ្លីៗ ឬ JSON សម្រាប់ TTS និងការបញ្ចូលសំឡេង',
+                route: '/split',
+                icon: 'fa-solid fa-scissors',
+                accent: '#0D9488',
+                accentSoft: '#CCFBF1',
+                gradient: 'linear-gradient(135deg, #14B8A6, #0D9488)',
+                badge: 'JSON Utility',
+                tag: 'Text',
+                category: 'utilities'
+            },
+            youtube: {
+                id: 'youtube',
+                title: 'YouTube Downloader',
+                subtitle: 'Download YouTube videos cleanly as MP4 up to 1080p using yt-dlp',
+                route: '/youtube',
+                icon: 'fa-brands fa-youtube',
+                accent: '#DC2626',
+                accentSoft: '#FEE2E2',
+                gradient: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                badge: 'yt-dlp',
+                tag: 'Media',
+                category: 'utilities'
+            }
+        };
+
+        const TOOL_ORDER = ['translate', 'recap', 'youtube'];
+
+        // State
+        let currentToolId = 'home';
+        const loadedFrames = new Map();
+
+        // DOM references
+        const appShell = document.getElementById('appShell');
+        const appSidebar = document.getElementById('appSidebar');
+        const mainContent = document.getElementById('main-content');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+        const openDrawerBtn = document.getElementById('openDrawerBtn');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const collapseSidebarBtn = document.getElementById('collapseSidebarBtn');
+        const sidebarSearchInput = document.getElementById('sidebarSearchInput');
+
+        const dashboardHome = document.getElementById('dashboardHome');
+        const toolWorkspace = document.getElementById('toolWorkspace');
+        const frameLoader = document.getElementById('frameLoader');
+        const frameLoaderText = document.getElementById('frameLoaderText');
+
+        // ============================================================
+        // RENDER DASHBOARD HOME CARDS
+        // ============================================================
+        function renderToolCards() {
+            const grid = document.getElementById('toolsGrid');
+            const tr = (k, fb) => (window.AppI18n ? window.AppI18n.t(k, fb) : fb);
+            grid.innerHTML = TOOL_ORDER.map((id) => {
+                const t = TOOLS[id];
+                const title = tr(`tool.${id}.title`, t.title);
+                const sub = tr(`tool.${id}.sub`, t.subtitle);
+                const openLabel = tr('card.open_tool', 'Open Tool');
+                return `
+                    <article class="tool-card" data-category="${t.category}" style="--card-accent: ${t.accent}; --card-gradient: ${t.gradient};">
+                        <div class="tool-card-top">
+                            <div class="tool-card-icon" aria-hidden="true">
+                                <i class="${t.icon}"></i>
+                            </div>
+                            <div class="tool-card-badges">
+                                <span class="tool-badge accent">${t.badge}</span>
+                                <span class="tool-badge">${t.tag}</span>
+                            </div>
+                        </div>
+                        <h4>${title}</h4>
+                        <p>${sub}</p>
+                        <div class="tool-card-footer">
+                            <button type="button" class="tool-launch-btn" data-launch="${t.id}">
+                                <span>${openLabel}</span>
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                            <a href="${t.route}" target="_blank" rel="noopener" class="tool-external-link" aria-label="Open ${title} in new tab">
+                                <span>${t.route}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Preserve active category filter after re-render
+            const activePill = document.querySelector('.filter-pill[aria-pressed="true"]');
+            const activeCat = activePill ? activePill.dataset.category : 'all';
+            if (activeCat !== 'all') {
+                grid.querySelectorAll('.tool-card').forEach((card) => {
+                    card.hidden = card.dataset.category !== activeCat;
+                });
+            }
+        }
+
+        window.addEventListener('app:langchange', () => {
+            renderToolCards();
+        });
+
+        // ============================================================
+        // NAVIGATION & KEEP-ALIVE WORKSPACE
+        // ============================================================
+        function navigateTo(toolId, options = {}) {
+            const { pushHistory = true } = options;
+            const tool = TOOLS[toolId] || TOOLS.home;
+            currentToolId = tool.id;
+
+            // Update sidebar active state (aria-current="page")
+            document.querySelectorAll('.nav-item-link[data-tool]').forEach((link) => {
+                if (link.dataset.tool === tool.id) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+
+            // Update document title
+            document.title = tool.id === 'home' ? 'Dashboard | AI Video Pro' : `${tool.title} | AI Video Pro`;
+
+            // Toggle Home vs Workspace
+            if (tool.id === 'home') {
+                dashboardHome.hidden = false;
+                toolWorkspace.hidden = true;
+                loadStats();
+            } else {
+                dashboardHome.hidden = true;
+                toolWorkspace.hidden = false;
+                showToolFrame(tool);
+            }
+
+            // Update URL cleanly without page reload
+            if (pushHistory) {
+                const nextUrl = tool.id === 'home' ? '/' : `/?tool=${encodeURIComponent(tool.id)}`;
+                if (window.location.pathname + window.location.search !== nextUrl) {
+                    window.history.pushState({ toolId: tool.id }, '', nextUrl);
+                }
+            }
+
+            closeMobileDrawer();
+        }
+
+        function showToolFrame(tool) {
+            // Hide all existing frames
+            loadedFrames.forEach((frame) => {
+                frame.hidden = true;
+            });
+
+            let frame = loadedFrames.get(tool.id);
+            if (!frame) {
+                frame = document.createElement('iframe');
+                frame.className = 'tool-frame';
+                frame.title = `${tool.title} Workspace`;
+                frame.dataset.toolId = tool.id;
+                frame.src = tool.route;
+
+                frameLoaderText.textContent = `Loading ${tool.title}...`;
+                frameLoader.hidden = false;
+
+                frame.addEventListener('load', () => {
+                    if (currentToolId === tool.id) {
+                        frameLoader.hidden = true;
+                    }
+                    wireEmbeddedFrameLinks(frame);
+                    if (window.AppI18n) {
+                        try {
+                            frame.contentWindow?.postMessage({ type: 'APP_LANG_CHANGE', lang: window.AppI18n.getLang() }, window.location.origin);
+                        } catch (_) {}
+                    }
+                });
+
+                toolWorkspace.appendChild(frame);
+                loadedFrames.set(tool.id, frame);
+
+                // Mark sidebar item as active/loaded in background
+                const navLink = document.querySelector(`.nav-item-link[data-tool="${tool.id}"]`);
+                if (navLink) navLink.classList.add('is-loaded');
+            } else {
+                frameLoader.hidden = true;
+            }
+
+            frame.hidden = false;
+        }
+
+        // Prevent nested dashboards when clicking "Back to Dashboard" (<a href="/">) inside an embedded tool
+        function wireEmbeddedFrameLinks(frame) {
+            try {
+                const doc = frame.contentDocument;
+                if (!doc) return;
+                doc.querySelectorAll('a[href="/"]').forEach((a) => {
+                    a.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navigateTo('home');
+                    });
+                });
+            } catch (_) {
+                // Ignore cross-origin errors if any
+            }
+        }
+
+        function reloadActiveTool() {
+            if (currentToolId === 'home') return;
+            const tool = TOOLS[currentToolId];
+            const frame = loadedFrames.get(currentToolId);
+            if (frame && tool) {
+                frameLoaderText.textContent = `Reloading ${tool.title}...`;
+                frameLoader.hidden = false;
+                frame.src = tool.route;
+            }
+        }
+
+        // ============================================================
+        // SIDEBAR COLLAPSE, MOBILE DRAWER & SEARCH
+        // ============================================================
+        const mobileMq = window.matchMedia('(max-width: 991px)');
+
+        function syncSidebarAria() {
+            if (mobileMq.matches) {
+                appSidebar.setAttribute('role', 'dialog');
+                if (!appSidebar.classList.contains('is-open')) {
+                    appSidebar.removeAttribute('aria-modal');
+                }
+            } else {
+                appSidebar.removeAttribute('role');
+                appSidebar.removeAttribute('aria-modal');
+                appSidebar.classList.remove('is-open');
+                drawerBackdrop.classList.remove('is-open');
+                mainContent.inert = false;
+                openDrawerBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function openMobileDrawer() {
+            if (!mobileMq.matches) return;
+            appSidebar.classList.add('is-open');
+            appSidebar.setAttribute('aria-modal', 'true');
+            drawerBackdrop.classList.add('is-open');
+            mainContent.inert = true;
+            openDrawerBtn.setAttribute('aria-expanded', 'true');
+            closeDrawerBtn.focus();
+        }
+
+        function closeMobileDrawer() {
+            if (!appSidebar.classList.contains('is-open')) return;
+            appSidebar.classList.remove('is-open');
+            appSidebar.removeAttribute('aria-modal');
+            drawerBackdrop.classList.remove('is-open');
+            mainContent.inert = false;
+            openDrawerBtn.setAttribute('aria-expanded', 'false');
+            openDrawerBtn.focus();
+        }
+
+        mobileMq.addEventListener('change', syncSidebarAria);
+        syncSidebarAria();
+
+        openDrawerBtn.addEventListener('click', openMobileDrawer);
+        closeDrawerBtn.addEventListener('click', closeMobileDrawer);
+        drawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && appSidebar.classList.contains('is-open')) {
+                closeMobileDrawer();
+            }
+            if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+                !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                if (appShell.classList.contains('sidebar-collapsed')) {
+                    toggleSidebarCollapse();
+                }
+                sidebarSearchInput.focus();
+            }
+        });
+
+        function toggleSidebarCollapse() {
+            const collapsed = appShell.classList.toggle('sidebar-collapsed');
+            collapseSidebarBtn.setAttribute('aria-expanded', String(!collapsed));
+            const icon = collapseSidebarBtn.querySelector('i');
+            icon.className = collapsed ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left';
+            localStorage.setItem('dashboardSidebarCollapsed', collapsed ? '1' : '0');
+        }
+
+        collapseSidebarBtn.addEventListener('click', toggleSidebarCollapse);
+        if (localStorage.getItem('dashboardSidebarCollapsed') === '1') {
+            toggleSidebarCollapse();
+        }
+
+        // Sidebar search filter
+        sidebarSearchInput.addEventListener('input', () => {
+            const q = sidebarSearchInput.value.trim().toLowerCase();
+            document.querySelectorAll('.nav-group').forEach((group) => {
+                let anyVisible = false;
+                group.querySelectorAll('li').forEach((li) => {
+                    const link = li.querySelector('.nav-item-link');
+                    const tool = TOOLS[link.dataset.tool];
+                    const haystack = `${link.textContent} ${tool?.route || ''} ${tool?.subtitle || ''}`.toLowerCase();
+                    const match = !q || haystack.includes(q);
+                    li.hidden = !match;
+                    if (match) anyVisible = true;
+                });
+                group.hidden = !anyVisible;
+            });
+        });
+
+        // Category filter pills on Home
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const category = btn.dataset.category;
+                document.querySelectorAll('.filter-pill').forEach((p) => {
+                    p.setAttribute('aria-pressed', String(p === btn));
+                });
+                document.querySelectorAll('#toolsGrid .tool-card').forEach((card) => {
+                    card.hidden = category !== 'all' && card.dataset.category !== category;
+                });
+            });
+        });
+
+        // Delegate navigation clicks (sidebar links & hero/card launch buttons)
+        document.addEventListener('click', (e) => {
+            const navLink = e.target.closest('a[data-tool]');
+            if (navLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                e.preventDefault();
+                navigateTo(navLink.dataset.tool);
+                return;
+            }
+            const launchBtn = e.target.closest('[data-launch]');
+            if (launchBtn) {
+                navigateTo(launchBtn.dataset.launch);
+            }
+        });
+
+        window.addEventListener('popstate', (e) => {
+            const toolId = e.state?.toolId || new URLSearchParams(window.location.search).get('tool') || 'home';
+            navigateTo(toolId, { pushHistory: false });
+        });
+
+        // ============================================================
+        // STATS & RECENT ACTIVITY (localStorage)
+        // ============================================================
+        function loadStats() {
+            document.getElementById('statExtract').textContent = parseInt(localStorage.getItem('extractCount') || '0', 10);
+            document.getElementById('statTTS').textContent = parseInt(localStorage.getItem('ttsCount') || '0', 10);
+            document.getElementById('statVideos').textContent = parseInt(localStorage.getItem('videoCount') || '0', 10);
+            document.getElementById('statYoutube').textContent = parseInt(localStorage.getItem('youtubeCount') || '0', 10);
+        }
+
+        // Keep global helper for child pages
+        window.addActivity = function (tool, description) {
+            const history = JSON.parse(localStorage.getItem('activityHistory') || '[]');
+            history.unshift({ tool, description, time: new Date().toLocaleString() });
+            localStorage.setItem('activityHistory', JSON.stringify(history.slice(0, 20)));
+
+            const keyMap = { Extract: 'extractCount', TTS: 'ttsCount', Video: 'videoCount', Youtube: 'youtubeCount' };
+            if (keyMap[tool]) {
+                const next = parseInt(localStorage.getItem(keyMap[tool]) || '0', 10) + 1;
+                localStorage.setItem(keyMap[tool], String(next));
+            }
+            loadStats();
+        };
+
+        // ============================================================
+        // NATIVE SETTINGS <dialog>
+        // ============================================================
+        const settingsDialog = document.getElementById('settingsDialog');
+
+        async function loadGlobalSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.gemini_model) {
+                    const sel = document.getElementById('modalGeminiModel');
+                    if (sel) sel.value = data.gemini_model;
+                    document.getElementById('sidebarGeminiModel').textContent = data.gemini_model;
+                } else {
+                    document.getElementById('sidebarGeminiModel').textContent = 'Not configured';
+                }
+                if (data.gemini_api_key) {
+                    document.getElementById('modalApiKey').value = data.gemini_api_key;
+                }
+                if (data.default_narrator_voice) {
+                    document.getElementById('modalDefaultVoice').value = data.default_narrator_voice;
+                }
+                if (data.voxcpm_endpoint) {
+                    document.getElementById('modalVoxcpmEndpoint').value = data.voxcpm_endpoint;
+                }
+                if (data.voxcpm_mode) {
+                    document.getElementById('modalVoxcpmMode').value = data.voxcpm_mode;
+                }
+                if (data.voxcpm_status) {
+                    const badge = document.getElementById('voxcpmStatusBadge');
+                    badge.className = data.voxcpm_status.ready
+                        ? 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25'
+                        : 'badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
+                    badge.textContent = data.voxcpm_status.ready ? 'VoxCPM 2 Online' : 'Auto Fallback (Edge TTS)';
+                }
+            } catch (e) {
+                console.error('Failed to load settings:', e);
+                document.getElementById('sidebarGeminiModel').textContent = 'Offline';
+            }
+        }
+
+        function openSettingsModal() {
+            loadGlobalSettings();
+            document.getElementById('testResultBox').style.display = 'none';
+            document.getElementById('voxcpmTestBox').style.display = 'none';
+            if (!settingsDialog.open) {
+                settingsDialog.showModal();
+            }
+        }
+
+        function closeSettingsModal() {
+            if (settingsDialog.open) {
+                settingsDialog.close();
+            }
+        }
+
+        document.getElementById('sidebarSettingsBtn').addEventListener('click', openSettingsModal);
+        document.getElementById('closeSettingsTopBtn').addEventListener('click', closeSettingsModal);
+        document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettingsModal);
+
+        // Light-dismiss on backdrop click for native <dialog>
+        settingsDialog.addEventListener('click', (e) => {
+            if (e.target === settingsDialog) closeSettingsModal();
+        });
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('modalApiKey');
+            const icon = document.getElementById('toggleApiKeyIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        async function testVoxcpmAudio() {
+            const btn = document.getElementById('testVoxcpmBtn');
+            const box = document.getElementById('voxcpmTestBox');
+            const endpoint = document.getElementById('modalVoxcpmEndpoint').value.trim();
+            const mode = document.getElementById('modalVoxcpmMode').value;
+            const voice = document.getElementById('modalDefaultVoice').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងតេស្ត...';
+            box.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/voxcpm/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        voxcpm_endpoint: endpoint,
+                        voxcpm_mode: mode,
+                        voice: voice,
+                        text: "សួស្តី! នេះជាសំឡេង VoxCPM 2 AI សម្រាប់បញ្ជូលសំឡេង និងសម្រាយរឿងបែបធម្មជាតិ។"
+                    })
+                });
+                const data = await res.json();
+                box.style.display = 'block';
+
+                if (data.success) {
+                    box.className = 'mt-2 p-2 rounded small bg-success bg-opacity-10 text-success border border-success border-opacity-25';
+                    box.innerHTML = `
+                        <div class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-1"></i> ${data.message} (${data.duration}s)</div>
+                        <audio controls class="w-100 mt-1" style="height: 32px;" src="${data.audio_url}" autoplay></audio>
+                    `;
+                } else {
+                    box.className = 'mt-2 p-2 rounded small bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
+                    box.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${data.error}`;
+                }
+            } catch (e) {
+                box.style.display = 'block';
+                box.className = 'mt-2 p-2 rounded small bg-danger bg-opacity-10 text-danger';
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${e.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-play me-1"></i> តេស្តសំឡេង AI';
+            }
+        }
+
+        async function testGeminiConnection() {
+            const apiKey = document.getElementById('modalApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            const btn = document.getElementById('testBtn');
+            const resultBox = document.getElementById('testResultBox');
+
+            if (!apiKey) {
+                alert('សូមបញ្ចូល Gemini API Key!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងធ្វើតេស្ត...';
+            resultBox.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/settings/test-gemini', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gemini_api_key: apiKey, gemini_model: model })
+                });
+                const data = await res.json();
+                resultBox.style.display = 'block';
+
+                if (data.success) {
+                    resultBox.className = 'p-2 rounded mb-2 small bg-success bg-opacity-10 text-success border border-success border-opacity-25';
+                    resultBox.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> ${data.message}`;
+                } else {
+                    resultBox.className = 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25';
+                    resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${data.error}`;
+                }
+            } catch (e) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger';
+                resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${e.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-vial me-1"></i> ធ្វើតេស្តសាកល្បង Gemini Connection';
+            }
+        }
+
+        async function saveModalSettings() {
+            const apiKey = document.getElementById('modalApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            const voice = document.getElementById('modalDefaultVoice').value;
+            const voxEndpoint = document.getElementById('modalVoxcpmEndpoint').value.trim();
+            const voxMode = document.getElementById('modalVoxcpmMode').value;
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        gemini_api_key: apiKey,
+                        gemini_model: model,
+                        default_narrator_voice: voice,
+                        voxcpm_endpoint: voxEndpoint,
+                        voxcpm_mode: voxMode
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('sidebarGeminiModel').textContent = model;
+                    closeSettingsModal();
+                    alert('ការកំណត់ត្រូវបានរក្សាទុកដោយជោគជ័យ!');
+                }
+            } catch (e) {
+                alert('កំហុសក្នុងការរក្សាទុក៖ ' + e.message);
+            }
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        renderToolCards();
+        loadStats();
+        loadGlobalSettings();
+
+        const initialTool = new URLSearchParams(window.location.search).get('tool') || 'home';
+        navigateTo(TOOLS[initialTool] ? initialTool : 'home', { pushHistory: false });
+    </script>
+</body>
+
+</html>

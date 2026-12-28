@@ -1,0 +1,31 @@
+# Secrets & local settings (NEVER commit API keys!)
+.env
+.env.*
+config.json
+cookies.txt
+config/cookies.txt
+config/settings.json
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Runtime outputs, temp files & archives
+outputs/
+temp/
+scratch/
+*.zip
+*.mp4
+*.mp3
+*.wav
+*.mkv
+*.webm
+
+# macOS / Editor clutter
+.DS_Store
+.vscode/
+.idea/

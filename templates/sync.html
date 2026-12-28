@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Sync Tool - Lip Sync</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            background: #0F172A;
+            font-family: 'Khmer OS', 'Noto Sans Khmer', Arial, sans-serif;
+            color: #E2E8F0;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 24px;
+            background: #1E293B;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #0F172A;
+            border-bottom: 1px solid #334155;
+            padding: 1.5rem 1.75rem;
+        }
+
+        .card-header h3 {
+            font-weight: 700;
+            color: #F1F5F9;
+        }
+
+        .card-header p {
+            color: #94A3B8;
+            font-size: 0.9rem;
+        }
+
+        .card-body {
+            padding: 1.75rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #475569;
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            background: #0F172A;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #6366F1;
+            background: #1E293B;
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: #6366F1;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-area h6 {
+            font-weight: 600;
+            color: #F1F5F9;
+        }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #0F172A;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            border: 1px solid #334155;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .btn-primary {
+            background: #6366F1;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #4F46E5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-success {
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 600;
+        }
+
+        .btn-warning {
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 600;
+        }
+
+        .btn-outline-secondary {
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 600;
+            border-color: #475569;
+            color: #94A3B8;
+        }
+
+        .btn-outline-secondary:hover {
+            background: #334155;
+            color: #F1F5F9;
+        }
+
+        .video-preview {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0F172A;
+            border: 1px solid #334155;
+        }
+
+        .video-preview video {
+            width: 100%;
+            max-height: 500px;
+            background: #0F172A;
+        }
+
+        .sync-controls {
+            background: #0F172A;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            margin-top: 1rem;
+        }
+
+        .sync-controls label {
+            color: #94A3B8;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .sync-controls input[type="range"] {
+            width: 100%;
+            accent-color: #6366F1;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .sync-controls input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6366F1;
+            cursor: pointer;
+        }
+
+        .sync-controls .value-display {
+            color: #F1F5F9;
+            font-weight: 600;
+            font-size: 16px;
+            min-width: 80px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #6366F1, #8B5CF6);
+        }
+
+        .badge-status {
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-processing {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge-done {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .waveform-container {
+            background: #0F172A;
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid #334155;
+            margin-top: 1rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .waveform-container .placeholder {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .analysis-result {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .analysis-card {
+            background: #0F172A;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .analysis-card .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6366F1;
+        }
+
+        .analysis-card .label {
+            font-size: 12px;
+            color: #94A3B8;
+            margin-top: 4px;
+        }
+
+        .analysis-card .status-good {
+            color: #22C55E;
+        }
+
+        .analysis-card .status-bad {
+            color: #EF4444;
+        }
+
+        .analysis-card .status-warning {
+            color: #F59E0B;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-sliders me-2"></i>Video Sync Tool - Lip Sync</h3>
+                <p class="mb-0 opacity-75">វិភាគ និងកែសម្រួលសំឡេងឲ្យត្រូវគ្នានឹងមាត់តួអង្គ</p>
+            </div>
+            <div class="card-body">
+
+                <!-- ===== Upload Video ===== -->
+                <div class="upload-area" id="uploadArea">
+                    <i class="fa-solid fa-cloud-upload-alt"></i>
+                    <h6>Click to upload video file</h6>
+                    <p class="text-muted small mb-0">or drag and drop (MP4, MOV, AVI, MKV)</p>
+                    <input type="file" id="fileInput" accept="video/*" style="display:none;">
+                </div>
+                <!-- ===== Cleanup Button ===== -->
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-danger" onclick="cleanupFiles()">
+                        <i class="fa-regular fa-trash-can me-1"></i> Cleanup Old Files
+                    </button>
+                    <span class="text-muted small ms-2">លុប File ចាស់ៗក្នុង temp/</span>
+                </div>
+                <div id="fileInfo" class="file-info">
+                    <span id="fileNameDisplay">video.mp4</span>
+                    <span id="fileSizeDisplay" class="text-muted small"></span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="removeFile()">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== Video Preview ===== -->
+                <div id="videoPreview" style="display:none;" class="mt-3 video-preview">
+                    <video id="videoPlayer" controls></video>
+                </div>
+
+                <!-- ===== Sync Controls ===== -->
+                <div id="syncControls" style="display:none;" class="sync-controls">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-sliders-h me-2"></i>Sync Controls</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label>Audio Delay (ms)</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="range" id="audioDelay" min="-5000" max="5000" value="0" step="50">
+                                <span class="value-display" id="delayDisplay">0 ms</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Speed Adjust</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="range" id="speedAdjust" min="0.5" max="2.0" value="1.0" step="0.01">
+                                <span class="value-display" id="speedDisplay">1.00x</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Pitch Shift</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="range" id="pitchShift" min="-5" max="5" value="0" step="0.5">
+                                <span class="value-display" id="pitchDisplay">0.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-warning" onclick="analyzeVideo()">
+                            <i class="fa-solid fa-microscope me-1"></i> Analyze
+                        </button>
+                        <button class="btn btn-primary" onclick="applySync()">
+                            <i class="fa-solid fa-play me-1"></i> Apply Sync
+                        </button>
+                        <button class="btn btn-success" onclick="exportVideo()">
+                            <i class="fa-solid fa-download me-1"></i> Export
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="resetSync()">
+                            <i class="fa-solid fa-rotate me-1"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== Analysis Result ===== -->
+                <div id="analysisResult" style="display:none;" class="mt-3">
+                    <h6 class="fw-bold mb-2"><i class="fa-solid fa-chart-bar me-2"></i>Analysis Result</h6>
+                    <div class="analysis-result" id="analysisCards">
+                        <div class="analysis-card">
+                            <div class="number" id="totalFrames">0</div>
+                            <div class="label">Total Frames</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="number status-good" id="syncStatus">Good</div>
+                            <div class="label">Sync Status</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="number" id="avgDelay">0 ms</div>
+                            <div class="label">Average Delay</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="number" id="confidence">0%</div>
+                            <div class="label">Confidence</div>
+                        </div>
+                    </div>
+                    <div id="analysisDetails" class="text-muted small mt-2"></div>
+                </div>
+
+                <!-- ===== Waveform ===== -->
+                <div id="waveformSection" style="display:none;" class="mt-3">
+                    <h6 class="fw-bold mb-2"><i class="fa-solid fa-wave-square me-2"></i>Audio Waveform</h6>
+                    <div class="waveform-container" id="waveformContainer">
+                        <canvas id="waveformCanvas" width="800" height="100"></canvas>
+                    </div>
+                </div>
+
+                <!-- ===== Progress ===== -->
+                <div id="progressSection" style="display:none;" class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span id="statusText" class="fw-semibold">Processing...</span>
+                        <span id="statusBadge" class="badge-status badge-processing">⏳ Processing</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div id="progressBar" class="progress-bar" style="width:0%"></div>
+                    </div>
+                    <div id="statusMessage" class="text-muted small mt-1"></div>
+                </div>
+
+                <!-- ===== Result ===== -->
+                <div id="resultSection" style="display:none;" class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"><i class="fa-regular fa-circle-check text-success me-2"></i>Sync
+                            Complete!</h6>
+                        <button class="btn btn-success" onclick="downloadSynced()">
+                            <i class="fa-solid fa-download me-1"></i> Download Video
+                        </button>
+                    </div>
+                    <div class="video-preview">
+                        <video id="resultVideo" controls></video>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let uploadedFile = null;
+        let taskId = null;
+        let statusInterval = null;
+        let isAnalyzed = false;
+        let audioUrl = null;
+
+        // ============================================================
+        // FILE UPLOAD
+        // ============================================================
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#6366F1';
+            uploadArea.style.background = '#1E293B';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#475569';
+            uploadArea.style.background = '#0F172A';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#475569';
+            uploadArea.style.background = '#0F172A';
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            uploadedFile = file;
+            document.getElementById('fileNameDisplay').textContent = file.name;
+            document.getElementById('fileSizeDisplay').textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            document.getElementById('fileInfo').classList.add('show');
+            document.getElementById('videoPreview').style.display = 'block';
+            document.getElementById('syncControls').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('analysisResult').style.display = 'none';
+
+            const video = document.getElementById('videoPlayer');
+            const url = URL.createObjectURL(file);
+            video.src = url;
+            video.load();
+
+            // Reset analysis
+            isAnalyzed = false;
+        }
+
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('fileInfo').classList.remove('show');
+            document.getElementById('videoPreview').style.display = 'none';
+            document.getElementById('syncControls').style.display = 'none';
+            document.getElementById('analysisResult').style.display = 'none';
+            document.getElementById('waveformSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            const video = document.getElementById('videoPlayer');
+            video.src = '';
+        }
+
+        // ============================================================
+        // SYNC CONTROLS
+        // ============================================================
+        const audioDelay = document.getElementById('audioDelay');
+        const delayDisplay = document.getElementById('delayDisplay');
+        const speedAdjust = document.getElementById('speedAdjust');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const pitchShift = document.getElementById('pitchShift');
+        const pitchDisplay = document.getElementById('pitchDisplay');
+
+        audioDelay.addEventListener('input', function () {
+            delayDisplay.textContent = this.value + ' ms';
+        });
+
+        speedAdjust.addEventListener('input', function () {
+            speedDisplay.textContent = parseFloat(this.value).toFixed(2) + 'x';
+        });
+
+        pitchShift.addEventListener('input', function () {
+            pitchDisplay.textContent = parseFloat(this.value).toFixed(1);
+        });
+
+        // ============================================================
+        // ANALYZE VIDEO
+        // ============================================================
+        async function analyzeVideo() {
+            if (!uploadedFile) {
+                alert('Please upload a video first.');
+                return;
+            }
+
+            document.getElementById('analysisResult').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('statusText').textContent = 'Analyzing...';
+            document.getElementById('statusBadge').textContent = '⏳ Analyzing';
+            document.getElementById('statusBadge').className = 'badge-status badge-processing';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('statusMessage').textContent = 'Uploading video...';
+
+            try {
+                const formData = new FormData();
+                formData.append('video', uploadedFile);
+
+                const uploadRes = await fetch('/api/sync/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!uploadRes.ok) throw new Error('Upload failed');
+
+                const uploadData = await uploadRes.json();
+                taskId = uploadData.task_id;
+
+                document.getElementById('statusMessage').textContent = 'Analyzing video...';
+
+                const startRes = await fetch('/api/sync/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task_id: taskId })
+                });
+
+                if (!startRes.ok) throw new Error('Analysis failed');
+
+                startPolling();
+
+            } catch (error) {
+                document.getElementById('statusText').textContent = '❌ Error';
+                document.getElementById('statusBadge').textContent = 'Error';
+                document.getElementById('statusBadge').className = 'badge-status badge-error';
+                document.getElementById('statusMessage').textContent = error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        // ============================================================
+        // POLLING
+        // ============================================================
+        function startPolling() {
+            if (statusInterval) clearInterval(statusInterval);
+
+            statusInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/sync/status/${taskId}`);
+                    const data = await res.json();
+
+                    if (data.progress !== undefined) {
+                        document.getElementById('progressBar').style.width = data.progress + '%';
+                    }
+                    if (data.message) {
+                        document.getElementById('statusMessage').textContent = data.message;
+                    }
+
+                    if (data.status === 'done') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        document.getElementById('statusText').textContent = '✅ Done!';
+                        document.getElementById('statusBadge').textContent = '✅ Done';
+                        document.getElementById('statusBadge').className = 'badge-status badge-done';
+                        document.getElementById('progressBar').style.width = '100%';
+                        document.getElementById('progressSection').style.display = 'none';
+
+                        await loadAnalysisResult();
+
+                    } else if (data.status === 'error') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        document.getElementById('statusText').textContent = '❌ Error';
+                        document.getElementById('statusBadge').textContent = 'Error';
+                        document.getElementById('statusBadge').className = 'badge-status badge-error';
+                        document.getElementById('statusMessage').textContent = data.error || 'Unknown error';
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 2000);
+        }
+
+        // ============================================================
+        // LOAD ANALYSIS RESULT
+        // ============================================================
+        async function loadAnalysisResult() {
+            try {
+                const res = await fetch(`/api/sync/result/${taskId}`);
+                const data = await res.json();
+
+                // ===== ពិនិត្យមើលថាមាន data =====
+                if (!data.success) {
+                    console.error('Result error:', data.error);
+                    document.getElementById('statusMessage').textContent = data.error || 'No result available';
+                    return;
+                }
+
+                // ===== បើមាន waveform =====
+                if (data.waveform && data.waveform.length > 0) {
+                    isAnalyzed = true;
+                    document.getElementById('analysisResult').style.display = 'block';
+                    document.getElementById('waveformSection').style.display = 'block';
+
+                    document.getElementById('totalFrames').textContent = data.total_frames || 0;
+                    document.getElementById('syncStatus').textContent = data.sync_status || 'Good';
+                    document.getElementById('syncStatus').className = 'number ' +
+                        (data.sync_status === 'Good' ? 'status-good' :
+                            data.sync_status === 'Warning' ? 'status-warning' : 'status-bad');
+                    document.getElementById('avgDelay').textContent = (data.avg_delay || 0) + ' ms';
+                    document.getElementById('confidence').textContent = (data.confidence || 0) + '%';
+                    document.getElementById('analysisDetails').textContent = data.details || 'Analysis complete.';
+
+                    drawWaveform(data.waveform);
+                    audioUrl = data.audio_url;
+
+                    if (data.recommended_delay) {
+                        audioDelay.value = data.recommended_delay;
+                        delayDisplay.textContent = data.recommended_delay + ' ms';
+                    }
+                }
+
+                // ===== បើមាន video_url (បន្ទាប់ពី Apply Sync) =====
+                if (data.video_url) {
+                    document.getElementById('resultSection').style.display = 'block';
+                    const video = document.getElementById('resultVideo');
+                    video.src = data.video_url;
+                    video.load();
+                }
+
+            } catch (error) {
+                console.error('Failed to load result:', error);
+            }
+        }
+
+        // ============================================================
+        // DRAW WAVEFORM
+        // ============================================================
+        function drawWaveform(data) {
+            const canvas = document.getElementById('waveformCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (!data || data.length === 0) {
+                ctx.fillStyle = '#475569';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No audio data available', width / 2, height / 2);
+                return;
+            }
+
+            const step = Math.floor(data.length / width);
+            const amp = height / 2;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#6366F1';
+            ctx.lineWidth = 2;
+
+            for (let i = 0; i < width; i++) {
+                const index = Math.min(i * step, data.length - 1);
+                const value = Math.min(1, Math.max(-1, data[index] || 0));
+                const y = height / 2 - (value * amp);
+
+                if (i === 0) {
+                    ctx.moveTo(i, y);
+                } else {
+                    ctx.lineTo(i, y);
+                }
+            }
+
+            ctx.stroke();
+
+            // Center line
+            ctx.beginPath();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // ============================================================
+        // APPLY SYNC
+        // ============================================================
+        async function applySync() {
+            if (!uploadedFile || !isAnalyzed) {
+                alert('Please analyze the video first.');
+                return;
+            }
+
+            const delay = parseInt(audioDelay.value);
+            const speed = parseFloat(speedAdjust.value);
+            const pitch = parseFloat(pitchShift.value);
+
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('statusText').textContent = 'Applying sync...';
+            document.getElementById('statusBadge').textContent = '⏳ Processing';
+            document.getElementById('statusBadge').className = 'badge-status badge-processing';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('statusMessage').textContent = 'Applying audio sync...';
+
+            try {
+                const res = await fetch('/api/sync/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        task_id: taskId,
+                        delay: delay,
+                        speed: speed,
+                        pitch: pitch
+                    })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.error || 'Apply sync failed');
+                }
+
+                const data = await res.json();
+                console.log('✅ Apply started:', data);
+
+                // ===== Start polling for apply status =====
+                startPollingForApply();
+
+            } catch (error) {
+                document.getElementById('statusText').textContent = '❌ Error';
+                document.getElementById('statusBadge').textContent = 'Error';
+                document.getElementById('statusBadge').className = 'badge-status badge-error';
+                document.getElementById('statusMessage').textContent = error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        // ============================================================
+        // LOAD SYNCED RESULT
+        // ============================================================
+        async function loadSyncedResult() {
+            try {
+                const res = await fetch(`/api/sync/result/${taskId}`);
+                const data = await res.json();
+
+                // ===== ពិនិត្យមើលថាមាន data =====
+                if (!data.success) {
+                    console.error('Result error:', data.error);
+                    document.getElementById('statusMessage').textContent = data.error || 'No result available';
+                    return;
+                }
+
+                // ===== បើមាន video_url =====
+                if (data.video_url) {
+                    console.log('✅ Video URL:', data.video_url);
+                    document.getElementById('resultSection').style.display = 'block';
+                    const video = document.getElementById('resultVideo');
+                    video.src = data.video_url;
+                    video.load();
+                } else {
+                    console.warn('⚠️ No video_url in response:', data);
+                    alert('⚠️ No video URL found. Please try again.');
+                }
+
+            } catch (error) {
+                console.error('Failed to load result:', error);
+                alert('Error loading result: ' + error.message);
+            }
+        }
+        // ============================================================
+        // CLEANUP FILES
+        // ============================================================
+        async function cleanupFiles() {
+            if (!confirm('Are you sure you want to delete old temporary files?')) {
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/cleanup', {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    alert('✅ Cleanup completed! Old files have been deleted.');
+                } else {
+                    alert('❌ Cleanup failed: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Cleanup error:', error);
+                alert('❌ Cleanup failed: ' + error.message);
+            }
+        }
+        // ============================================================
+        // EXPORT / DOWNLOAD
+        // ============================================================
+        function exportVideo() {
+            const video = document.getElementById('resultVideo');
+            if (video.src) {
+                window.open(video.src, '_blank');
+            } else {
+                alert('Please apply sync first.');
+            }
+        }
+
+        function downloadSynced() {
+            exportVideo();
+        }
+
+        // ============================================================
+        // RESET SYNC
+        // ============================================================
+        function resetSync() {
+            audioDelay.value = 0;
+            delayDisplay.textContent = '0 ms';
+            speedAdjust.value = 1.0;
+            speedDisplay.textContent = '1.00x';
+            pitchShift.value = 0;
+            pitchDisplay.textContent = '0.0';
+
+            // Reload original video
+            if (uploadedFile) {
+                const video = document.getElementById('videoPlayer');
+                const url = URL.createObjectURL(uploadedFile);
+                video.src = url;
+                video.load();
+            }
+
+            document.getElementById('resultSection').style.display = 'none';
+            alert('Sync settings reset to default.');
+        }
+    </script>
+    <script src="/static/js/i18n.js"></script>
+</body>
+
+</html>

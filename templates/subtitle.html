@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice to Subtitle Studio (CapCut Pro) - AI Video Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-soft: #EEF2FF;
+            --violet: #8B5CF6;
+            --canvas: #F1F5F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Kantumruy Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--canvas);
+            color: var(--text);
+            min-block-size: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .studio-page {
+            max-inline-size: 1280px;
+            margin-inline: auto;
+            padding: 1.25rem 1.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Standalone-only top bar (automatically hidden when embedded inside Dashboard iframe) */
+        .standalone-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        body.is-embedded .standalone-header {
+            display: none;
+        }
+
+        /* Compact Studio Stepper Strip */
+        .studio-strip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.7rem 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .strip-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-inline-size: 0;
+        }
+
+        .badge-capcut {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 0.32rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            flex-shrink: 0;
+        }
+
+        .strip-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stepper-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .step-pill .step-num {
+            inline-size: 18px;
+            block-size: 18px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .step-pill.active .step-num {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .step-pill.done {
+            background: #ECFDF5;
+            color: #059669;
+            border-color: #A7F3D0;
+        }
+
+        .step-pill.done .step-num {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        /* Smart 2-Column Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.95fr);
+            gap: 1.15rem;
+            align-items: start;
+        }
+
+        .studio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-block-end: 1rem;
+        }
+
+        .card-section-title {
+            margin: 0;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-section-icon {
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.85rem;
+        }
+
+        /* Segmented Source Tabs */
+        .source-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.35rem;
+            padding: 0.3rem;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-block-end: 1rem;
+        }
+
+        .source-nav .nav-item {
+            display: flex;
+        }
+
+        .source-nav .nav-link {
+            inline-size: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            border-radius: 9px;
+            padding: 0.52rem 0.65rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            background: transparent;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+            white-space: nowrap;
+        }
+
+        .source-nav .nav-link:hover {
+            color: var(--text);
+        }
+
+        .source-nav .nav-link.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Smart Drop Zone */
+        .drop-zone {
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 2rem 1.25rem;
+            text-align: center;
+            background: var(--surface-subtle);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, transform 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-block-size: 215px;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .drop-zone.dragover {
+            transform: scale(1.008);
+        }
+
+        .drop-icon-circle {
+            inline-size: 54px;
+            block-size: 54px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            font-size: 1.45rem;
+            margin-block-end: 0.85rem;
+        }
+
+        .drop-zone h6 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0 0 0.3rem;
+        }
+
+        .drop-zone p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 0 0 0.85rem;
+        }
+
+        .format-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .format-chip {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--surface);
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        /* Selected File Card */
+        .selected-file-card {
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 14px;
+            background: #F0FDF4;
+            border: 1px solid #86EFAC;
+        }
+
+        .selected-file-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .selected-file-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-inline-size: 0;
+        }
+
+        .selected-file-icon {
+            inline-size: 40px;
+            block-size: 40px;
+            border-radius: 10px;
+            background: #DCFCE7;
+            color: #16A34A;
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .selected-file-name {
+            margin: 0;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .local-preview-audio {
+            inline-size: 100%;
+            block-size: 36px;
+        }
+
+        /* Link Input Panel */
+        .link-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            min-block-size: 215px;
+            justify-content: center;
+        }
+
+        .link-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .link-input-group .form-control {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            font-size: 0.85rem;
+            padding: 0.62rem 0.85rem;
+        }
+
+        .link-input-group .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
+
+        /* Config Form Controls */
+        .config-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .config-field label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+            margin-block-end: 0.35rem;
+        }
+
+        .config-field .form-select {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.56rem 2rem 0.56rem 0.8rem;
+            color: var(--text);
+            background-color: var(--surface-subtle);
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .config-field .form-select:focus {
+            border-color: var(--primary);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
+
+        .smart-summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 0.65rem 0.75rem;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .summary-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* Primary CTA */
+        .btn-generate {
+            inline-size: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.78rem 1.25rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36);
+            color: #FFFFFF;
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.65;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Processing Panel */
+        #statusBox,
+        #resultBox {
+            display: none;
+        }
+
+        .status-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            max-inline-size: 640px;
+            margin: 1rem auto;
+        }
+
+        /* Result Studio */
+        .result-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            padding-block-end: 1rem;
+            margin-block-end: 1rem;
+            border-block-end: 1px solid var(--border);
+        }
+
+        .export-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.6rem;
+            margin-block-end: 1rem;
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--text);
+            text-align: start;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, transform 0.15s;
+        }
+
+        .export-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            transform: translateY(-1px);
+        }
+
+        .export-btn.primary-export {
+            background: #0F172A;
+            border-color: #0F172A;
+            color: #FFFFFF;
+        }
+
+        .export-btn.primary-export:hover {
+            background: #1E293B;
+            border-color: #1E293B;
+        }
+
+        .export-btn-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .export-btn-sub {
+            font-size: 0.7rem;
+            opacity: 0.75;
+        }
+
+        .audio-bar {
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            margin-block-end: 1rem;
+        }
+
+        .timeline-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-block-end: 0.75rem;
+        }
+
+        .timeline-search {
+            position: relative;
+            inline-size: min(260px, 100%);
+        }
+
+        .timeline-search i {
+            position: absolute;
+            inset-inline-start: 0.75rem;
+            inset-block-start: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            pointer-events: none;
+        }
+
+        .timeline-search input {
+            inline-size: 100%;
+            padding: 0.42rem 0.75rem 0.42rem 2rem;
+            border-radius: 9px;
+            border: 1.5px solid var(--border);
+            font-size: 0.8rem;
+            background: var(--surface-subtle);
+        }
+
+        .timeline-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--surface);
+        }
+
+        .subtitles-scroll {
+            max-block-size: 460px;
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+            overscroll-behavior: contain;
+            padding-inline-end: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sub-row {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid var(--border);
+            transition: border-color 0.15s, background 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sub-row:hover {
+            border-color: #A5B4FC;
+        }
+
+        .sub-row.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .sub-row[hidden] {
+            display: none;
+        }
+
+        .sub-index {
+            inline-size: 28px;
+            block-size: 24px;
+            border-radius: 7px;
+            background: #F1F5F9;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .time-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            background: #F1F5F9;
+            padding: 3px 7px;
+            border-radius: 7px;
+            color: #475569;
+            cursor: pointer;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .time-badge:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .sub-text-input {
+            border: 1px solid transparent;
+            background: transparent;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            inline-size: 100%;
+            padding: 5px 8px;
+            border-radius: 8px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .sub-text-input:focus {
+            background: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+            outline: none;
+        }
+
+        @media (max-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .studio-page {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .source-nav {
+                grid-template-columns: 1fr;
+            }
+
+            .sub-row {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (window.self !== window.top) {
+            document.body.classList.add('is-embedded');
+        }
+    </script>
+
+    <div class="studio-page">
+
+        <!-- Standalone Header (shown only when opened directly outside Dashboard) -->
+        <header class="standalone-header">
+            <div>
+                <a href="/" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center gap-1 mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> ផ្ទាំងដើម (Dashboard)
+                </a>
+                <h1 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span class="badge-capcut"><i class="fa-solid fa-scissors text-info"></i> CapCut</span>
+                    <span>AI Voice to Subtitle Studio</span>
+                </h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/story" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-clapperboard me-1"></i> Story Studio
+                </a>
+                <a href="/dub" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-microphone me-1"></i> Video Dubber
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="openSettingsModal()">
+                    <i class="fa-solid fa-gear me-1"></i> Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Workflow Strip -->
+        <div class="studio-strip">
+            <div class="strip-brand">
+                <span class="badge-capcut"><i class="fa-solid fa-scissors text-info"></i> CapCut Pro</span>
+                <span class="strip-desc" data-i18n="sub.strip_desc">បម្លែងសំឡេង ឬវីដេអូជា Subtitle មាន Timestamp ច្បាស់សម្រាប់ CapCut</span>
+            </div>
+            <div class="stepper-pills" aria-label="Workflow steps">
+                <span class="step-pill active" id="stepPill1"><span class="step-num">1</span> <span data-i18n="sub.step1">Source</span></span>
+                <span class="step-pill" id="stepPill2"><span class="step-num">2</span> <span data-i18n="sub.step2">Process</span></span>
+                <span class="step-pill" id="stepPill3"><span class="step-num">3</span> <span data-i18n="sub.step3">Export SRT</span></span>
+            </div>
+        </div>
+
+        <!-- General Error Alert -->
+        <div class="alert alert-danger rounded-3 mb-0 py-2 px-3 small fw-semibold" id="generalError" style="display:none;" role="alert"></div>
+
+        <!-- Smart 2-Column Input & Configuration Workspace -->
+        <div id="inputPanel">
+            <div class="workspace-grid">
+
+                <!-- Left Card: Step 1 Source Input -->
+                <section class="studio-card" aria-labelledby="sourceHeading">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="sourceHeading">
+                            <span class="card-section-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                            <span data-i18n="sub.step1_heading">ជំហានទី១៖ ជ្រើសរើសសំឡេង ឬវីដេអូ</span>
+                        </h2>
+                        <span class="badge bg-light text-secondary border fw-semibold" id="sourceReadyBadge">Max 200MB</span>
+                    </div>
+
+                    <!-- Segmented Source Tabs -->
+                    <ul class="nav source-nav" id="sourceTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-audio-btn" data-bs-toggle="tab" data-bs-target="#tab-audio" type="button" role="tab">
+                                <i class="fa-solid fa-file-audio"></i> Audio
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-video-btn" data-bs-toggle="tab" data-bs-target="#tab-video" type="button" role="tab">
+                                <i class="fa-solid fa-file-video"></i> Video
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-link-btn" data-bs-toggle="tab" data-bs-target="#tab-link" type="button" role="tab">
+                                <i class="fa-brands fa-youtube text-danger"></i> Link
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Tab 1: Audio Upload -->
+                        <div class="tab-pane fade show active" id="tab-audio" role="tabpanel">
+                            <div class="drop-zone" onclick="document.getElementById('audioFileInput').click()" id="dropZoneAudio">
+                                <div class="drop-icon-circle" style="background: #EEF2FF; color: #4F46E5;">
+                                    <i class="fa-solid fa-file-waveform"></i>
+                                </div>
+                                <h6 data-i18n="sub.drop_audio_title">ចុចទីនេះ ឬអូសទម្លាក់ឯកសារសំឡេង</h6>
+                                <p data-i18n="sub.drop_audio_sub">Drag &amp; drop audio file here or click to browse</p>
+                                <div class="format-chips">
+                                    <span class="format-chip">MP3</span>
+                                    <span class="format-chip">WAV</span>
+                                    <span class="format-chip">M4A</span>
+                                    <span class="format-chip">AAC</span>
+                                    <span class="format-chip">FLAC</span>
+                                </div>
+                                <input type="file" id="audioFileInput" accept="audio/*" style="display:none" onchange="handleAudioSelected(this)">
+                            </div>
+
+                            <div id="audioSelectedBox" class="selected-file-card">
+                                <div class="selected-file-top">
+                                    <div class="selected-file-meta">
+                                        <div class="selected-file-icon"><i class="fa-solid fa-file-audio"></i></div>
+                                        <div style="min-width: 0;">
+                                            <h6 class="selected-file-name" id="audioSelectedName">—</h6>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 11px;">Audio Ready</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" onclick="clearSelectedAudio()">
+                                        <i class="fa-solid fa-xmark me-1"></i> ដកចេញ
+                                    </button>
+                                </div>
+                                <audio id="audioLocalPreview" class="local-preview-audio" controls></audio>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Video Upload -->
+                        <div class="tab-pane fade" id="tab-video" role="tabpanel">
+                            <div class="drop-zone" onclick="document.getElementById('videoFileInput').click()" id="dropZoneVideo">
+                                <div class="drop-icon-circle" style="background: #FEE2E2; color: #DC2626;">
+                                    <i class="fa-solid fa-film"></i>
+                                </div>
+                                <h6 data-i18n="sub.drop_video_title">ចុចទីនេះ ឬអូសទម្លាក់ឯកសារវីដេអូ</h6>
+                                <p data-i18n="sub.drop_video_sub">ប្រព័ន្ធនឹងស្រង់សំឡេងចេញពីវីដេអូដោយស្វ័យប្រវត្តិ</p>
+                                <div class="format-chips">
+                                    <span class="format-chip">MP4</span>
+                                    <span class="format-chip">MOV</span>
+                                    <span class="format-chip">MKV</span>
+                                    <span class="format-chip">WebM</span>
+                                </div>
+                                <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoSelected(this)">
+                            </div>
+
+                            <div id="videoSelectedBox" class="selected-file-card">
+                                <div class="selected-file-top">
+                                    <div class="selected-file-meta">
+                                        <div class="selected-file-icon" style="background: #FEE2E2; color: #DC2626;"><i class="fa-solid fa-file-video"></i></div>
+                                        <div style="min-width: 0;">
+                                            <h6 class="selected-file-name" id="videoSelectedName">—</h6>
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 11px;">Video Ready</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" onclick="clearSelectedVideo()">
+                                        <i class="fa-solid fa-xmark me-1"></i> ដកចេញ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: YouTube / TikTok Link -->
+                        <div class="tab-pane fade" id="tab-link" role="tabpanel">
+                            <div class="link-panel">
+                                <div>
+                                    <label for="videoUrlInput" class="form-label fw-semibold small text-secondary mb-1" data-i18n="sub.link_label">តំណភ្ជាប់ YouTube ឬ TikTok Video</label>
+                                    <div class="link-input-group">
+                                        <input type="url" class="form-control" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=... ឬ TikTok URL" oninput="autoCheckLink()">
+                                        <button type="button" class="btn btn-primary fw-semibold px-3 rounded-3 flex-shrink-0" onclick="checkMediaLink()" id="checkLinkBtn">
+                                            <i class="fa-solid fa-magnifying-glass me-1"></i> <span data-i18n="sub.check_btn">ពិនិត្យ</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="mediaPreviewBox" style="display:none;">
+                                    <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background:#F0FDF4; border: 1px solid #86EFAC;">
+                                        <img id="mediaThumb" src="" alt="Video thumbnail" style="width:104px; height:60px; border-radius:9px; object-fit:cover; flex-shrink:0;">
+                                        <div class="flex-grow-1" style="min-width: 0;">
+                                            <span class="badge bg-success mb-1" style="font-size: 10.5px;"><i class="fa-solid fa-circle-check me-1"></i> Link Ready</span>
+                                            <h6 class="fw-bold mb-0 text-dark small text-truncate" id="mediaTitle">—</h6>
+                                            <div class="text-muted" style="font-size: 11.5px;" id="mediaUploader">—</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Card: Step 2 Configuration + Generate CTA -->
+                <section class="studio-card" aria-labelledby="configHeading">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="configHeading">
+                            <span class="card-section-icon"><i class="fa-solid fa-sliders"></i></span>
+                            <span data-i18n="sub.step2_heading">ជំហានទី២៖ កំណត់ទម្រង់ Subtitle</span>
+                        </h2>
+                        <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold" id="activeModelPill">Gemini AI</span>
+                    </div>
+
+                    <div class="config-stack">
+                        <div class="config-field">
+                            <label for="audioLang">
+                                <span data-i18n="sub.audio_lang">ភាសានៃសំឡេងដើម (Audio Language)</span>
+                            </label>
+                            <select class="form-select" id="audioLang" onchange="updateSmartSummary()">
+                                <option value="km" selected>🇰🇭 ភាសាខ្មែរ (Khmer Audio)</option>
+                                <option value="en">🇺🇸 ភាសាអង់គ្លេស (English Audio)</option>
+                                <option value="zh">🇨🇳 ភាសាចិន (Chinese Audio)</option>
+                                <option value="auto">🌐 ស្គាល់ភាសាស្វ័យប្រវត្តិ (Auto-Detect)</option>
+                            </select>
+                        </div>
+
+                        <div class="config-field">
+                            <label for="subMode">
+                                <span data-i18n="sub.sub_mode">ទម្រង់ Subtitle (Subtitle Mode)</span>
+                            </label>
+                            <select class="form-select" id="subMode" onchange="updateSmartSummary()">
+                                <option value="single" selected>🎯 ភាសាដើម (Single Language)</option>
+                                <option value="dual_km_en">🔄 ២ ភាសា (Khmer + English Dual)</option>
+                                <option value="translate_en">🇺🇸 បកប្រែជាអង់គ្លេសសុទ្ធ</option>
+                                <option value="translate_km">🇰🇭 បកប្រែជាខ្មែរសុទ្ធ</option>
+                            </select>
+                        </div>
+
+                        <div class="config-field">
+                            <label for="pacingMode">
+                                <span data-i18n="sub.pacing_mode">ប្រវែងឃ្លា (CapCut Pacing)</span>
+                            </label>
+                            <select class="form-select" id="pacingMode" onchange="updateSmartSummary()">
+                                <option value="dynamic" selected>⚡ Dynamic Pacing (CapCut / Reels / TikTok)</option>
+                                <option value="natural">🌿 Natural Sentences (ឃ្លាប្រយោគធម្មជាតិ)</option>
+                                <option value="short">✂️ Ultra Short (3-5 ពាក្យ/បន្ទាត់)</option>
+                            </select>
+                        </div>
+
+                        <div class="smart-summary-bar" id="smartSummaryBar">
+                            <span class="summary-tag"><i class="fa-solid fa-language text-primary"></i> <span id="sumLang">Khmer</span></span>
+                            <span class="summary-tag"><i class="fa-solid fa-closed-captioning text-primary"></i> <span id="sumMode">Single</span></span>
+                            <span class="summary-tag"><i class="fa-solid fa-bolt text-warning"></i> <span id="sumPacing">Dynamic</span></span>
+                        </div>
+
+                        <button type="button" class="btn-generate" id="generateBtn" onclick="startSubtitleGeneration()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span data-i18n="sub.generate_btn">បង្កើត CapCut Subtitle</span>
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- Processing Status Box -->
+        <section class="status-card" id="statusBox" aria-live="polite">
+            <div class="spinner-border text-primary mb-3" style="width: 2.75rem; height: 2.75rem;" role="status"></div>
+            <h4 class="h5 fw-bold mb-1 text-dark" id="statusHeading">កំពុងដំណើរការបម្លែងសំឡេង...</h4>
+            <p class="text-muted small mb-3" id="statusMessage">AI កំពុងស្តាប់ និងកំណត់ Timestamp ម៉ោង-វិនាទី...</p>
+            <div class="progress rounded-pill mb-2" style="height: 10px; max-width: 440px; margin: 0 auto; background:#E2E8F0;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary rounded-pill" id="progressBar" style="width: 15%"></div>
+            </div>
+            <div class="fw-bold text-primary small" id="progressPercent">15%</div>
+        </section>
+
+        <!-- Result Box: Compact Export + Interactive Subtitle Timeline -->
+        <section id="resultBox">
+            <div class="studio-card">
+                <div class="result-top-bar">
+                    <div>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-bold mb-1">
+                            <i class="fa-solid fa-circle-check me-1"></i> បង្កើត Subtitle ជោគជ័យ
+                        </span>
+                        <h3 class="h5 fw-bold mb-0 text-dark" id="resultTitle">CapCut Subtitle Timeline</h3>
+                        <p class="text-muted small mb-0" id="resultStats">ចំនួន 0 Subtitle Segments | រយៈពេល: 00:00</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="resetStudio()">
+                            <i class="fa-solid fa-rotate-left me-1"></i> បង្កើតថ្មី (Reset)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Compact 1-Click Export Strip -->
+                <div class="export-bar">
+                    <button type="button" class="export-btn primary-export" onclick="exportSubtitles('srt')">
+                        <i class="fa-solid fa-file-lines fs-5 text-info"></i>
+                        <div>
+                            <div class="export-btn-title">CapCut SRT (.srt)</div>
+                            <div class="export-btn-sub">Recommended for CapCut</div>
+                        </div>
+                    </button>
+                    <button type="button" class="export-btn" onclick="exportSubtitles('vtt')">
+                        <i class="fa-solid fa-closed-captioning fs-5 text-primary"></i>
+                        <div>
+                            <div class="export-btn-title">WebVTT (.vtt)</div>
+                            <div class="export-btn-sub">Web / Premiere / FCP</div>
+                        </div>
+                    </button>
+                    <button type="button" class="export-btn" onclick="exportSubtitles('txt_time')">
+                        <i class="fa-solid fa-clock fs-5 text-warning"></i>
+                        <div>
+                            <div class="export-btn-title">Timestamp TXT</div>
+                            <div class="export-btn-sub">មានម៉ោង-វិនាទី</div>
+                        </div>
+                    </button>
+                    <button type="button" class="export-btn" onclick="exportSubtitles('txt_plain')">
+                        <i class="fa-solid fa-align-left fs-5 text-success"></i>
+                        <div>
+                            <div class="export-btn-title">Plain Script</div>
+                            <div class="export-btn-sub">អត្ថបទសុទ្ធ</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Live Audio Player -->
+                <div class="audio-bar" id="audioPlayerContainer">
+                    <i class="fa-solid fa-volume-high text-primary"></i>
+                    <audio id="mainAudioPlayer" controls style="width: 100%; height: 36px;"></audio>
+                </div>
+
+                <!-- Timeline Toolbar -->
+                <div class="timeline-toolbar">
+                    <div class="timeline-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="timelineSearchInput" data-i18n-placeholder="sub.search_placeholder" placeholder="ស្វែងរក Subtitle..." oninput="filterSubtitles()">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="addNewSubtitleRow()">
+                            <i class="fa-solid fa-plus me-1"></i> <span data-i18n="sub.add_row">បន្ថែមជួរ</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="copyAllSubtitles()">
+                            <i class="fa-regular fa-copy me-1"></i> <span data-i18n="sub.copy_all">Copy ទាំងអស់</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="subtitlesList" class="subtitles-scroll">
+                    <!-- Dynamically rendered subtitle rows -->
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Settings Modal (fallback when opened standalone) -->
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-gear text-primary me-2"></i>Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="modalGeminiApiKey">Gemini API Key</label>
+                        <input type="password" class="form-control" id="modalGeminiApiKey" placeholder="AIzaSy...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="modalGeminiModel">Gemini Model</label>
+                        <select class="form-select" id="modalGeminiModel">
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (លឿន &amp; ច្បាស់បំផុត)</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">បោះបង់</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" onclick="saveSettingsFromModal()">រក្សាទុក</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    <script>
+        let currentTaskId = null;
+        let subtitleSegments = [];
+        let pollTimer = null;
+        let localPreviewUrl = null;
+
+        // Load Settings
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.gemini_api_key) document.getElementById('modalGeminiApiKey').value = data.gemini_api_key;
+                if (data.gemini_model) {
+                    const sel = document.getElementById('modalGeminiModel');
+                    if (sel) sel.value = data.gemini_model;
+                    const pill = document.getElementById('activeModelPill');
+                    if (pill) pill.textContent = data.gemini_model;
+                }
+            } catch (e) {}
+        }
+        loadSettings();
+
+        function openSettingsModal() {
+            if (window.self !== window.top && typeof window.parent?.openSettingsModal === 'function') {
+                window.parent.openSettingsModal();
+                return;
+            }
+            new bootstrap.Modal(document.getElementById('settingsModal')).show();
+        }
+
+        async function saveSettingsFromModal() {
+            const key = document.getElementById('modalGeminiApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gemini_api_key: key, gemini_model: model })
+                });
+                const pill = document.getElementById('activeModelPill');
+                if (pill) pill.textContent = model;
+                bootstrap.Modal.getInstance(document.getElementById('settingsModal')).hide();
+                alert('✅ រក្សាទុក Settings ដោយជោគជ័យ!');
+            } catch (e) {
+                alert('កំហុស៖ ' + e.message);
+            }
+        }
+
+        // Stepper helper
+        function setStepState(step) {
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+            const p3 = document.getElementById('stepPill3');
+            [p1, p2, p3].forEach((el) => el.classList.remove('active', 'done'));
+
+            if (step === 1) {
+                p1.classList.add('active');
+            } else if (step === 2) {
+                p1.classList.add('done');
+                p2.classList.add('active');
+            } else if (step === 3) {
+                p1.classList.add('done');
+                p2.classList.add('done');
+                p3.classList.add('active');
+            }
+        }
+
+        // Smart config summary chips
+        function updateSmartSummary() {
+            const langMap = { km: 'Khmer', en: 'English', zh: 'Chinese', auto: 'Auto-Detect' };
+            const modeMap = { single: 'Single Lang', dual_km_en: 'Khmer + EN', translate_en: 'EN Only', translate_km: 'KM Only' };
+            const pacingMap = { dynamic: 'Dynamic', natural: 'Natural', short: '3-5 Words' };
+
+            document.getElementById('sumLang').textContent = langMap[document.getElementById('audioLang').value] || 'Khmer';
+            document.getElementById('sumMode').textContent = modeMap[document.getElementById('subMode').value] || 'Single';
+            document.getElementById('sumPacing').textContent = pacingMap[document.getElementById('pacingMode').value] || 'Dynamic';
+        }
+        updateSmartSummary();
+
+        // Drag & Drop Support
+        function wireDropZone(zoneId, inputId, handler) {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            if (!zone || !input) return;
+
+            ['dragenter', 'dragover'].forEach((evt) => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((evt) => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('dragover');
+                });
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer?.files;
+                if (files && files.length > 0) {
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    input.files = dt.files;
+                    handler(input);
+                }
+            });
+        }
+
+        wireDropZone('dropZoneAudio', 'audioFileInput', handleAudioSelected);
+        wireDropZone('dropZoneVideo', 'videoFileInput', handleVideoSelected);
+
+        function handleAudioSelected(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('audioSelectedName').textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+                document.getElementById('audioSelectedBox').style.display = 'flex';
+                document.getElementById('dropZoneAudio').style.display = 'none';
+                document.getElementById('sourceReadyBadge').textContent = 'File Ready';
+                document.getElementById('sourceReadyBadge').className = 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-semibold';
+
+                if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+                localPreviewUrl = URL.createObjectURL(file);
+                document.getElementById('audioLocalPreview').src = localPreviewUrl;
+            }
+        }
+
+        function clearSelectedAudio() {
+            document.getElementById('audioFileInput').value = '';
+            document.getElementById('audioSelectedBox').style.display = 'none';
+            document.getElementById('dropZoneAudio').style.display = 'flex';
+            const preview = document.getElementById('audioLocalPreview');
+            if (preview) {
+                preview.pause();
+                preview.removeAttribute('src');
+                preview.load();
+            }
+            if (localPreviewUrl) {
+                URL.revokeObjectURL(localPreviewUrl);
+                localPreviewUrl = null;
+            }
+            document.getElementById('sourceReadyBadge').textContent = 'Max 200MB';
+            document.getElementById('sourceReadyBadge').className = 'badge bg-light text-secondary border fw-semibold';
+        }
+
+        function handleVideoSelected(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('videoSelectedName').textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+                document.getElementById('videoSelectedBox').style.display = 'flex';
+                document.getElementById('dropZoneVideo').style.display = 'none';
+                document.getElementById('sourceReadyBadge').textContent = 'Video Ready';
+                document.getElementById('sourceReadyBadge').className = 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-semibold';
+            }
+        }
+
+        function clearSelectedVideo() {
+            document.getElementById('videoFileInput').value = '';
+            document.getElementById('videoSelectedBox').style.display = 'none';
+            document.getElementById('dropZoneVideo').style.display = 'flex';
+            document.getElementById('sourceReadyBadge').textContent = 'Max 200MB';
+            document.getElementById('sourceReadyBadge').className = 'badge bg-light text-secondary border fw-semibold';
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const cleanUrl = url.trim();
+            const m = cleanUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_-]{11})/i);
+            return m && m[1] ? m[1] : null;
+        }
+
+        function autoCheckLink() {
+            const url = (document.getElementById('videoUrlInput').value || '').trim();
+            if (url.length > 10) checkMediaLink();
+        }
+
+        async function checkMediaLink() {
+            const url = (document.getElementById('videoUrlInput').value || '').trim();
+            if (!url) return;
+            const ytId = extractYouTubeId(url);
+            if (ytId) {
+                document.getElementById('mediaThumb').src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+                document.getElementById('mediaTitle').textContent = 'YouTube Video (Ready)';
+                document.getElementById('mediaUploader').textContent = 'YouTube Creator';
+                document.getElementById('mediaPreviewBox').style.display = 'block';
+                document.getElementById('sourceReadyBadge').textContent = 'Link Ready';
+                document.getElementById('sourceReadyBadge').className = 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-semibold';
+            }
+        }
+
+        async function startSubtitleGeneration() {
+            hideError();
+            const btn = document.getElementById('generateBtn');
+            const origHtml = btn.innerHTML;
+
+            const activeNav = document.querySelector('#sourceTabs .nav-link.active');
+            const activeTab = activeNav ? activeNav.id : 'tab-audio-btn';
+            const formData = new FormData();
+
+            const audioFile = document.getElementById('audioFileInput').files[0];
+            const videoFile = document.getElementById('videoFileInput').files[0];
+            const urlVal = document.getElementById('videoUrlInput').value.trim();
+
+            if (activeTab === 'tab-audio-btn' && audioFile) {
+                formData.append('audio_file', audioFile);
+            } else if (activeTab === 'tab-video-btn' && videoFile) {
+                formData.append('video_file', videoFile);
+            } else if (activeTab === 'tab-link-btn' && urlVal) {
+                formData.append('media_url', urlVal);
+            } else {
+                if (audioFile) formData.append('audio_file', audioFile);
+                else if (videoFile) formData.append('video_file', videoFile);
+                else if (urlVal) formData.append('media_url', urlVal);
+                else {
+                    showError('សូមជ្រើសរើសឯកសារសំឡេង ឬវីដេអូដើម្បី Upload ជាមុនសិន!');
+                    return;
+                }
+            }
+
+            formData.append('language', document.getElementById('audioLang').value);
+            formData.append('subtitle_mode', document.getElementById('subMode').value);
+            formData.append('pacing_mode', document.getElementById('pacingMode').value);
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>កំពុងចាប់ផ្តើម...</span>';
+
+            setStepState(2);
+            document.getElementById('inputPanel').style.display = 'none';
+            document.getElementById('statusBox').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'none';
+            updateProgress(15, 'កំពុង Upload និងរៀបចំទិន្នន័យសំឡេង...');
+
+            try {
+                const res = await fetch('/api/subtitle/generate', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    if (data.missing_key) openSettingsModal();
+                    throw new Error(data.error || 'Failed to start subtitle task');
+                }
+                currentTaskId = data.task_id;
+                pollSubtitleStatus(data.task_id);
+            } catch (e) {
+                showError(e.message);
+                setStepState(1);
+                document.getElementById('statusBox').style.display = 'none';
+                document.getElementById('inputPanel').style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function pollSubtitleStatus(taskId) {
+            clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/subtitle/status/${taskId}`);
+                    const data = await res.json();
+
+                    if (data.status === 'processing') {
+                        updateProgress(data.progress || 40, data.message || 'កំពុងបម្លែងជា Subtitle...');
+                    } else if (data.status === 'completed') {
+                        clearInterval(pollTimer);
+                        updateProgress(100, 'បានបញ្ចប់ដោយជោគជ័យ!');
+                        renderSubtitleResult(data.result);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollTimer);
+                        showError(data.error || data.message || 'Processing error');
+                        setStepState(1);
+                        document.getElementById('statusBox').style.display = 'none';
+                        document.getElementById('inputPanel').style.display = 'block';
+                    }
+                } catch (e) {
+                    console.error('Polling error:', e);
+                }
+            }, 1500);
+        }
+
+        function renderSubtitleResult(result) {
+            subtitleSegments = result.segments || [];
+            setStepState(3);
+            document.getElementById('statusBox').style.display = 'none';
+            document.getElementById('resultBox').style.display = 'block';
+
+            document.getElementById('resultTitle').textContent = result.title || 'CapCut Subtitle Timeline';
+            document.getElementById('resultStats').textContent = `ចំនួន ${subtitleSegments.length} Subtitle Segments | រយៈពេល: ${result.duration_str || '00:00'}`;
+
+            if (result.audio_url) {
+                const audio = document.getElementById('mainAudioPlayer');
+                audio.src = result.audio_url;
+                document.getElementById('audioPlayerContainer').style.display = 'flex';
+            }
+
+            renderSubtitlesTable();
+        }
+
+        // Sync active row highlight while audio plays
+        document.getElementById('mainAudioPlayer').addEventListener('timeupdate', (e) => {
+            const t = e.target.currentTime;
+            subtitleSegments.forEach((seg, idx) => {
+                const row = document.getElementById(`sub-row-${idx}`);
+                if (!row) return;
+                const isActive = t >= seg.start && t <= seg.end;
+                row.classList.toggle('active', isActive);
+            });
+        });
+
+        function renderSubtitlesTable() {
+            const list = document.getElementById('subtitlesList');
+            list.innerHTML = '';
+
+            subtitleSegments.forEach((seg, idx) => {
+                const row = document.createElement('div');
+                row.className = 'sub-row';
+                row.id = `sub-row-${idx}`;
+                row.innerHTML = `
+                    <span class="sub-index">${idx + 1}</span>
+                    <div class="d-flex gap-1 align-items-center flex-shrink-0">
+                        <span class="time-badge" onclick="seekAudio(${seg.start})" title="ចុចដើម្បីចាក់ស្ដាប់">${formatTime(seg.start)}</span>
+                        <span class="text-muted small">→</span>
+                        <span class="time-badge" onclick="seekAudio(${seg.end})" title="ចុចដើម្បីចាក់ស្ដាប់">${formatTime(seg.end)}</span>
+                    </div>
+                    <div class="flex-grow-1" style="min-width: 140px;">
+                        <input type="text" class="sub-text-input" value="${escapeHtml(seg.text || '')}" oninput="updateSegmentText(${idx}, this.value)">
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="playSegment(${seg.start}, ${seg.end})" title="ចាក់ស្ដាប់ឃ្លានេះ">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="deleteSegment(${idx})" title="លុបចោល">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            filterSubtitles();
+        }
+
+        function filterSubtitles() {
+            const q = (document.getElementById('timelineSearchInput')?.value || '').trim().toLowerCase();
+            subtitleSegments.forEach((seg, idx) => {
+                const row = document.getElementById(`sub-row-${idx}`);
+                if (!row) return;
+                const match = !q || (seg.text || '').toLowerCase().includes(q);
+                row.hidden = !match;
+            });
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds === null) return '00:00.000';
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 1000);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+        }
+
+        function updateSegmentText(idx, newText) {
+            if (subtitleSegments[idx]) {
+                subtitleSegments[idx].text = newText;
+            }
+        }
+
+        function deleteSegment(idx) {
+            subtitleSegments.splice(idx, 1);
+            renderSubtitlesTable();
+        }
+
+        function addNewSubtitleRow() {
+            const lastEnd = subtitleSegments.length ? subtitleSegments[subtitleSegments.length - 1].end : 0;
+            subtitleSegments.push({
+                start: lastEnd,
+                end: lastEnd + 3.0,
+                text: 'អត្ថបទ Subtitle ថ្មី...'
+            });
+            renderSubtitlesTable();
+            const list = document.getElementById('subtitlesList');
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function playSegment(start, end) {
+            const audio = document.getElementById('mainAudioPlayer');
+            if (audio && audio.src) {
+                audio.currentTime = start;
+                audio.play();
+                const duration = Math.max(200, (end - start) * 1000);
+                setTimeout(() => {
+                    if (audio.currentTime >= end - 0.2) audio.pause();
+                }, duration);
+            }
+        }
+
+        function seekAudio(time) {
+            const audio = document.getElementById('mainAudioPlayer');
+            if (audio && audio.src) {
+                audio.currentTime = time;
+                audio.play();
+            }
+        }
+
+        async function exportSubtitles(format) {
+            if (!subtitleSegments || !subtitleSegments.length) {
+                alert('គ្មានទិន្នន័យ Subtitle សម្រាប់ Export ឡើយ');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/subtitle/export/${format}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        task_id: currentTaskId,
+                        segments: subtitleSegments
+                    })
+                });
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const ext = format === 'srt' ? 'srt' : format === 'vtt' ? 'vtt' : 'txt';
+                a.download = `capcut_subtitles_${currentTaskId || 'export'}.${ext}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (e) {
+                alert('កំហុសក្នុងការ Export៖ ' + e.message);
+            }
+        }
+
+        function copyAllSubtitles() {
+            if (!subtitleSegments || !subtitleSegments.length) return;
+            const text = subtitleSegments.map((s, i) => `${i + 1}\n${formatTime(s.start)} --> ${formatTime(s.end)}\n${s.text}\n`).join('\n');
+            navigator.clipboard.writeText(text);
+            alert('📋 បាន Copy Subtitle ទាំងអស់ទៅ Clipboard រួចរាល់!');
+        }
+
+        function updateProgress(percent, msg) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('statusMessage').textContent = msg;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('generalError');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('generalError').style.display = 'none';
+        }
+
+        function resetStudio() {
+            setStepState(1);
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('statusBox').style.display = 'none';
+            document.getElementById('inputPanel').style.display = 'block';
+            clearSelectedAudio();
+            clearSelectedVideo();
+            subtitleSegments = [];
+            currentTaskId = null;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+
+</html>

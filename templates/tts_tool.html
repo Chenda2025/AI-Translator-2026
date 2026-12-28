@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Speech Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* ===== Styles ដូចមុន ===== */
+        .main-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #F1F5F9;
+            padding: 1.5rem 1.75rem;
+        }
+
+        .card-header h3 {
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .card-header p {
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+
+        .card-body {
+            padding: 1.75rem;
+        }
+
+        .text-area {
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 15px;
+            min-height: 120px;
+            resize: vertical;
+            transition: 0.2s;
+            background: #FAFBFC;
+        }
+
+        .badge-done {
+            background: #D1FAE5;
+            color: #065F46;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+        }
+
+        .text-area:focus {
+            outline: none;
+            border-color: #6366F1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08);
+        }
+
+        .upload-area {
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #6366F1;
+            background: #EEF2FF;
+        }
+
+        .upload-area i {
+            font-size: 2.5rem;
+            color: #94A3B8;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-area h6 {
+            font-weight: 600;
+            color: #0F172A;
+        }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #F1F5F9;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .voice-preview {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .voice-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px 6px 10px;
+            border-radius: 30px;
+            border: 2px solid #E2E8F0;
+            cursor: pointer;
+            transition: 0.15s;
+            background: white;
+            font-size: 13px;
+        }
+
+        .voice-option:hover {
+            border-color: #94A3B8;
+        }
+
+        .voice-option.active {
+            border-color: #6366F1;
+            background: #EEF2FF;
+        }
+
+        .voice-option i {
+            font-size: 16px;
+            color: #64748B;
+        }
+
+        .voice-option.active i {
+            color: #6366F1;
+        }
+
+        .voice-name {
+            font-weight: 500;
+        }
+
+        .voice-desc {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: #6366F1;
+            border: none;
+            border-radius: 14px;
+            padding: 12px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+
+        .btn-primary:hover {
+            background: #4F46E5;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #A5B4FC;
+            transform: none;
+        }
+
+        .segment-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 0.5rem;
+        }
+
+        .segment-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 10px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
+        }
+
+        .segment-item:last-child {
+            border-bottom: none;
+        }
+
+        .segment-item .time {
+            color: #6366F1;
+            font-weight: 600;
+            font-family: monospace;
+            min-width: 80px;
+        }
+
+        .segment-item .text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .segment-item .status {
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+
+        .status-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-done {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .mode-toggle .btn {
+            border-radius: 30px;
+            padding: 6px 20px;
+            font-weight: 500;
+            border: 2px solid #E2E8F0;
+            color: #64748B;
+        }
+
+        .mode-toggle .btn.active {
+            background: #6366F1;
+            color: white;
+            border-color: #6366F1;
+        }
+
+        .mode-toggle .btn:hover:not(.active) {
+            border-color: #94A3B8;
+        }
+
+        .badge-status {
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-processing {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge-done {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .progress-info-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 24px;
+            margin-top: 8px;
+            padding: 6px 4px;
+        }
+
+        .progress-info-row .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #0F172A;
+        }
+
+        .progress-info-row .info-item .label {
+            color: #94A3B8;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .progress-info-row .info-item .value {
+            font-weight: 700;
+            color: #0F172A;
+            min-width: 36px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-info-row .info-item .value.time-value {
+            color: #6366F1;
+        }
+
+        .progress-info-row .info-item .value.pct-value {
+            color: #4F46E5;
+        }
+
+        .progress-info-row .info-item .time-unit {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        .file-type-badge {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #E0E7FF;
+            color: #4338CA;
+        }
+
+        .audio-player {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .download-btn {
+            border-radius: 30px;
+            padding: 6px 18px;
+            font-size: 13px;
+        }
+
+        .form-select {
+            border-radius: 12px;
+            border: 2px solid #E2E8F0;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+
+        .form-select:focus {
+            border-color: #6366F1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-volume-high me-2"></i>Text to Speech Tool</h3>
+                <p class="mb-0 opacity-75">Convert text to natural Khmer voice with timestamps</p>
+            </div>
+            <div class="card-body">
+
+                <!-- Mode Toggle -->
+                <div class="mode-toggle">
+                    <button class="btn active" onclick="setMode('simple')">
+                        <i class="fa-regular fa-keyboard me-1"></i> Simple Mode
+                    </button>
+                    <button class="btn" onclick="setMode('timeline')">
+                        <i class="fa-regular fa-clock me-1"></i> Timeline Mode (with timestamps)
+                    </button>
+                </div>
+
+                <!-- Simple Mode -->
+                <div id="simpleMode">
+                    <textarea id="textContent" class="text-area w-100"
+                        placeholder="Paste your Chinese or Khmer text here..."></textarea>
+                </div>
+
+                <!-- Timeline Mode -->
+                <div id="timelineMode" style="display:none;">
+                    <p class="text-muted small">Upload a <strong>JSON</strong> file with segments, or a
+                        <strong>text</strong> file to auto-split into segments.
+                    </p>
+                    <div class="upload-area" id="timelineUploadArea" style="padding:1.5rem;">
+                        <i class="fa-solid fa-clock fa-2x text-muted"></i>
+                        <h6>Upload JSON or Text file</h6>
+                        <p class="small text-muted mb-0">JSON: [{"start": 0.0, "end": 2.0, "text": "..."}] <br> Text:
+                            Auto-split by sentences</p>
+                        <input type="file" id="timelineFileInput" accept=".json,.txt" style="display:none;">
+                    </div>
+                    <div id="timelineFileInfo" class="file-info">
+                        <span id="timelineFileName">file.json</span>
+                        <span id="fileTypeBadge" class="file-type-badge">JSON</span>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="removeTimelineFile()">
+                            <i class="fa-regular fa-trash-can"></i> Remove
+                        </button>
+                    </div>
+                    <div id="segmentsPreview" class="segment-list mt-3" style="display:none;"></div>
+                    <div id="segmentsCount" class="text-muted small mt-1" style="display:none;"></div>
+                </div>
+
+                <!-- Settings -->
+                <div class="row mt-4 g-3">
+                    <div class="col-md-6">
+                        <label class="fw-semibold small d-flex align-items-center justify-content-between">
+                            <span>Voice Type & Model</span>
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 10px;"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>VoxCPM 2 Supported</span>
+                        </label>
+                        <div class="voice-preview mt-1">
+                            <div class="voice-option active" data-voice="voxcpm-male" onclick="selectVoice('voxcpm-male')" title="VoxCPM 2 Ultra Human-like AI Voice (Male)">
+                                <i class="fa-solid fa-sparkles text-warning"></i>
+                                <div class="voice-name">VoxCPM 2 Male</div>
+                                <div class="voice-desc">Ultra Pro</div>
+                            </div>
+                            <div class="voice-option" data-voice="voxcpm-female" onclick="selectVoice('voxcpm-female')" title="VoxCPM 2 Ultra Human-like AI Voice (Female)">
+                                <i class="fa-solid fa-wand-sparkles text-info"></i>
+                                <div class="voice-name">VoxCPM 2 Female</div>
+                                <div class="voice-desc">Ultra Pro</div>
+                            </div>
+                            <div class="voice-option" data-voice="voxcpm-narration" onclick="selectVoice('voxcpm-narration')" title="VoxCPM 2 Cinematic Recap Voice">
+                                <i class="fa-solid fa-microphone-lines text-success"></i>
+                                <div class="voice-name">VoxCPM Recap</div>
+                                <div class="voice-desc">Storyteller</div>
+                            </div>
+                            <div class="voice-option" data-voice="female" onclick="selectVoice('female')" title="Microsoft Edge-TTS Sreymom">
+                                <i class="fa-solid fa-person-dress"></i>
+                                <div class="voice-name">Female</div>
+                                <div class="voice-desc">Sreymom</div>
+                            </div>
+                            <div class="voice-option" data-voice="male" onclick="selectVoice('male')" title="Microsoft Edge-TTS Piseth">
+                                <i class="fa-solid fa-person"></i>
+                                <div class="voice-name">Male</div>
+                                <div class="voice-desc">Piseth</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="fw-semibold small">Speed</label>
+                        <select id="voiceSpeed" class="form-select">
+                            <option value="0.8">0.8x (Slow)</option>
+                            <option value="1.0" selected>1.0x (Normal)</option>
+                            <option value="1.15">1.15x (Fast)</option>
+                            <option value="1.2">1.2x (Faster)</option>
+                            <option value="1.5">1.5x (Very Fast)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="fw-semibold small">&nbsp;</label>
+                        <button class="btn btn-primary w-100 shadow-sm" id="generateBtn" onclick="generateSpeech()">
+                            <i class="fa-solid fa-play me-2"></i>Generate Speech
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Section -->
+                <div id="progressSection" style="display:none;" class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span id="statusText" class="fw-semibold">Generating...</span>
+                        <span id="statusBadge" class="badge-status badge-processing">Processing</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div id="progressBar" class="progress-bar"
+                            style="width:0%; background: linear-gradient(90deg, #6366F1, #8B5CF6);"></div>
+                    </div>
+                    <div class="progress-info-row">
+                        <div class="info-item">
+                            <span class="label"><i class="fa-regular fa-percent me-1"></i>Progress</span>
+                            <span class="value pct-value" id="progressPercent">0%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label"><i class="fa-regular fa-clock me-1"></i>Elapsed</span>
+                            <span class="value time-value" id="elapsedTime">0</span>
+                            <span class="time-unit">s</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label"><i class="fa-regular fa-circle-check me-1"></i>Status</span>
+                            <span id="statusMessage" class="text-muted small">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div id="resultSection" style="display:none;" class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fa-regular fa-circle-check text-success me-2"></i>Generated Audio
+                        </h5>
+                        <div>
+                            <button class="btn btn-success download-btn" onclick="downloadAudio()">
+                                <i class="fa-solid fa-download me-1"></i>Download MP3
+                            </button>
+                            <button class="btn btn-outline-secondary download-btn ms-2" onclick="downloadTiming()">
+                                <i class="fa-solid fa-download me-1"></i>Timing JSON
+                            </button>
+                        </div>
+                    </div>
+                    <audio id="audioPlayer" class="audio-player show" controls></audio>
+                    <div class="mt-2 text-muted small">
+                        <span id="charCount">0 characters</span>
+                        <span class="mx-2">•</span>
+                        <span id="durationDisplay">0:00</span>
+                        <span class="mx-2">•</span>
+                        <span id="segmentCount">0 segments</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // API CONFIGURATION - កែតាមរបៀបដែលអ្នកបើក Frontend
+        // ============================================================
+        // បើបើកពី Flask (http://localhost:5000/tts) → ប្រើទទេ
+        // បើបើកពី Double-click (file://) → ប្រើ URL ពេញ
+        const API_BASE_URL = ''; // ← ប្រើទទេ បើបើកតាម Flask
+        // const API_BASE_URL = 'http://localhost:5000'; // ← ប្រើនេះ បើបើកពី file://
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let selectedVoice = 'voxcpm-male';
+        let taskId = null;
+        let audioUrl = null;
+        let statusInterval = null;
+        let currentMode = 'simple';
+        let timelineSegments = [];
+        let elapsedTimer = null;
+        let startTime = 0;
+
+        // ============================================================
+        // MODE TOGGLE
+        // ============================================================
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-toggle .btn').forEach(b => b.classList.remove('active'));
+            if (mode === 'simple') {
+                document.querySelector('.mode-toggle .btn:first-child').classList.add('active');
+                document.getElementById('simpleMode').style.display = 'block';
+                document.getElementById('timelineMode').style.display = 'none';
+            } else {
+                document.querySelector('.mode-toggle .btn:last-child').classList.add('active');
+                document.getElementById('simpleMode').style.display = 'none';
+                document.getElementById('timelineMode').style.display = 'block';
+            }
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('progressSection').style.display = 'none';
+        }
+
+        // ============================================================
+        // TIMELINE FILE UPLOAD
+        // ============================================================
+        const timelineUploadArea = document.getElementById('timelineUploadArea');
+        const timelineFileInput = document.getElementById('timelineFileInput');
+
+        timelineUploadArea.addEventListener('click', () => timelineFileInput.click());
+        timelineUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            timelineUploadArea.style.borderColor = '#6366F1';
+            timelineUploadArea.style.background = '#EEF2FF';
+        });
+        timelineUploadArea.addEventListener('dragleave', () => {
+            timelineUploadArea.style.borderColor = '#CBD5E1';
+            timelineUploadArea.style.background = '#F8FAFC';
+        });
+        timelineUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            timelineUploadArea.style.borderColor = '#CBD5E1';
+            timelineUploadArea.style.background = '#F8FAFC';
+            if (e.dataTransfer.files.length > 0) {
+                handleTimelineFile(e.dataTransfer.files[0]);
+            }
+        });
+        timelineFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleTimelineFile(e.target.files[0]);
+            }
+        });
+
+        function handleTimelineFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const content = e.target.result;
+                    let segments = [];
+                    let fileType = 'text';
+
+                    try {
+                        const parsed = JSON.parse(content);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            if (parsed[0].text !== undefined) {
+                                segments = parsed.map((item, index) => {
+                                    const text = item.text || '';
+                                    const duration = Math.max(0.5, text.length * 0.08);
+                                    const start = index === 0 ? 0 : segments[index - 1]?.end || 0;
+                                    const end = start + duration;
+                                    return { start: Math.round(start * 100) / 100, end: Math.round(end * 100) / 100, text: text };
+                                });
+                                fileType = 'json';
+                            } else if (typeof parsed[0] === 'string') {
+                                segments = parsed.map((text, index) => {
+                                    const duration = Math.max(0.5, text.length * 0.08);
+                                    const start = index === 0 ? 0 : segments[index - 1]?.end || 0;
+                                    const end = start + duration;
+                                    return { start: Math.round(start * 100) / 100, end: Math.round(end * 100) / 100, text: text };
+                                });
+                                fileType = 'json';
+                            } else {
+                                throw new Error('Invalid format');
+                            }
+                        }
+                    } catch (jsonError) {
+                        const text = content.trim();
+                        if (!text) { alert('File is empty.'); return; }
+                        const sentences = text.split(/(?<=[។៕?!.?!\n])/g).filter(s => s.trim().length > 0);
+                        if (sentences.length === 0) {
+                            segments = [{ start: 0, end: 2, text: text }];
+                        } else {
+                            let currentTime = 0;
+                            segments = sentences.map((s) => {
+                                const duration = Math.max(0.5, s.length * 0.08);
+                                const start = currentTime;
+                                const end = currentTime + duration;
+                                currentTime = end;
+                                return { start: Math.round(start * 100) / 100, end: Math.round(end * 100) / 100, text: s.trim() };
+                            });
+                        }
+                        fileType = 'text';
+                    }
+
+                    if (segments.length === 0) { alert('No text found.'); return; }
+
+                    timelineSegments = segments;
+                    document.getElementById('timelineFileName').textContent = file.name;
+                    document.getElementById('fileTypeBadge').textContent = fileType.toUpperCase();
+                    document.getElementById('fileTypeBadge').style.background = fileType === 'json' ? '#D1FAE5' : '#DBEAFE';
+                    document.getElementById('fileTypeBadge').style.color = fileType === 'json' ? '#065F46' : '#1E40AF';
+                    document.getElementById('timelineFileInfo').classList.add('show');
+                    renderSegmentsPreview();
+
+                } catch (error) {
+                    alert('Error reading file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function removeTimelineFile() {
+            timelineSegments = [];
+            document.getElementById('timelineFileInfo').classList.remove('show');
+            document.getElementById('segmentsPreview').style.display = 'none';
+            document.getElementById('segmentsCount').style.display = 'none';
+            timelineFileInput.value = '';
+        }
+
+        function renderSegmentsPreview() {
+            const container = document.getElementById('segmentsPreview');
+            const countDisplay = document.getElementById('segmentsCount');
+            container.style.display = 'block';
+            countDisplay.style.display = 'block';
+            countDisplay.textContent = `📄 ${timelineSegments.length} segments loaded`;
+
+            const previewItems = timelineSegments.slice(0, 50);
+            container.innerHTML = previewItems.map((seg, idx) => `
+        <div class="segment-item">
+            <span class="time">${seg.start.toFixed(2)}s - ${seg.end.toFixed(2)}s</span>
+            <span class="text">${seg.text || '(empty)'}</span>
+            <span class="status status-pending">Pending</span>
+        </div>
+    `).join('');
+
+            if (timelineSegments.length > 50) {
+                container.innerHTML += `
+            <div class="segment-item text-muted" style="justify-content:center; font-size:12px; border-bottom:none;">
+                ... and ${timelineSegments.length - 50} more segments
+            </div>
+        `;
+            }
+        }
+
+        // ============================================================
+        // VOICE SELECTION
+        // ============================================================
+        function selectVoice(voice) {
+            selectedVoice = voice;
+            document.querySelectorAll('.voice-option').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.voice-option[data-voice="${voice}"]`).classList.add('active');
+        }
+
+        // ============================================================
+        // GENERATE SPEECH
+        // ============================================================
+        async function generateSpeech() {
+            let text = '';
+            let isTimeline = false;
+
+            if (currentMode === 'simple') {
+                text = document.getElementById('textContent').value.trim();
+                if (!text) {
+                    alert('Please enter some text.');
+                    return;
+                }
+            } else {
+                if (timelineSegments.length === 0) {
+                    alert('Please upload a JSON or text file with segments.');
+                    return;
+                }
+                isTimeline = true;
+            }
+
+            const voice = selectedVoice;
+            const speed = parseFloat(document.getElementById('voiceSpeed').value);
+
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('statusText').textContent = 'Generating...';
+            document.getElementById('statusBadge').textContent = 'Processing';
+            document.getElementById('statusBadge').className = 'badge-status badge-processing';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('statusMessage').textContent = isTimeline ? `Generating ${timelineSegments.length} segments...` : 'Converting text to speech...';
+
+            if (elapsedTimer) clearInterval(elapsedTimer);
+            startTime = Date.now();
+            document.getElementById('elapsedTime').textContent = '0';
+            document.getElementById('progressPercent').textContent = '0%';
+            elapsedTimer = setInterval(() => {
+                document.getElementById('elapsedTime').textContent = Math.floor((Date.now() - startTime) / 1000);
+            }, 500);
+
+            try {
+                const payload = {
+                    text: text,
+                    voice: voice,
+                    speed: speed,
+                    is_timeline: isTimeline,
+                    segments: isTimeline ? timelineSegments : []
+                };
+
+                console.log('📤 Sending to API:', payload);
+
+                const response = await fetch(`${API_BASE_URL}/api/tts/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.error || 'Generation failed');
+                }
+
+                const data = await response.json();
+                console.log('✅ Task created:', data);
+                taskId = data.task_id;
+                startPolling();
+
+            } catch (error) {
+                if (elapsedTimer) clearInterval(elapsedTimer);
+                document.getElementById('statusText').textContent = 'Error';
+                document.getElementById('statusBadge').textContent = 'Error';
+                document.getElementById('statusBadge').className = 'badge-status badge-error';
+                document.getElementById('statusMessage').textContent = error.message;
+                document.getElementById('generateBtn').disabled = false;
+                console.error('❌ Error:', error);
+            }
+        }
+
+        // ============================================================
+        // POLLING
+        // ============================================================
+        function startPolling() {
+            if (statusInterval) clearInterval(statusInterval);
+
+            statusInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/tts/status/${taskId}`);
+                    const data = await res.json();
+                    console.log('📊 Status:', data);
+
+                    if (data.progress !== undefined) {
+                        const pct = Math.round(data.progress);
+                        document.getElementById('progressBar').style.width = pct + '%';
+                        document.getElementById('progressPercent').textContent = pct + '%';
+                    }
+
+                    if (data.message) {
+                        document.getElementById('statusMessage').textContent = data.message;
+                    }
+
+                    if (data.status === 'done') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        if (elapsedTimer) clearInterval(elapsedTimer);
+
+                        document.getElementById('statusText').textContent = 'Completed';
+                        document.getElementById('statusBadge').textContent = 'Done';
+                        document.getElementById('statusBadge').className = 'badge-status badge-done';
+                        document.getElementById('progressBar').style.width = '100%';
+                        document.getElementById('progressPercent').textContent = '100%';
+                        document.getElementById('generateBtn').disabled = false;
+                        document.getElementById('progressSection').style.display = 'none';
+
+                        await loadResult();
+                    } else if (data.status === 'error') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        if (elapsedTimer) clearInterval(elapsedTimer);
+
+                        document.getElementById('statusText').textContent = 'Error';
+                        document.getElementById('statusBadge').textContent = 'Error';
+                        document.getElementById('statusBadge').className = 'badge-status badge-error';
+                        document.getElementById('statusMessage').textContent = data.error || 'Unknown error';
+                        document.getElementById('generateBtn').disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 2000);
+        }
+
+        // ============================================================
+        // LOAD RESULT
+        // ============================================================
+        async function loadResult() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/tts/result/${taskId}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    audioUrl = `${API_BASE_URL}${data.audio_url}`;
+                    document.getElementById('resultSection').style.display = 'block';
+                    const audio = document.getElementById('audioPlayer');
+                    audio.src = audioUrl;
+                    audio.load();
+                    audio.play();
+
+                    audio.onloadedmetadata = function () {
+                        const mins = Math.floor(audio.duration / 60);
+                        const secs = Math.floor(audio.duration % 60);
+                        document.getElementById('durationDisplay').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                    };
+
+                    if (data.segment_count) {
+                        document.getElementById('segmentCount').textContent = `${data.segment_count} segments`;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load result:', error);
+            }
+        }
+
+        // ============================================================
+        // DOWNLOAD
+        // ============================================================
+        function downloadAudio() {
+            if (audioUrl) {
+                window.open(audioUrl, '_blank');
+            }
+        }
+        function startPolling() {
+            if (statusInterval) clearInterval(statusInterval);
+
+            statusInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/tts/status/${taskId}`);
+                    const data = await res.json();
+                    console.log('📊 Status:', data);
+
+                    if (data.progress !== undefined) {
+                        const pct = Math.round(data.progress);
+                        document.getElementById('progressBar').style.width = pct + '%';
+                        document.getElementById('progressPercent').textContent = pct + '%';
+                    }
+
+                    if (data.message) {
+                        document.getElementById('statusMessage').textContent = data.message;
+                    }
+
+                    if (data.status === 'done') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        if (elapsedTimer) clearInterval(elapsedTimer);
+
+                        // ===== បង្ហាញ Done =====
+                        document.getElementById('statusText').textContent = '✅ Done!';
+                        document.getElementById('statusBadge').textContent = '✅ Done';
+                        document.getElementById('statusBadge').className = 'badge-status badge-done';
+                        document.getElementById('progressBar').style.width = '100%';
+                        document.getElementById('progressPercent').textContent = '100%';
+                        document.getElementById('generateBtn').disabled = false;
+                        document.getElementById('progressSection').style.display = 'none';
+
+                        // ===== Alert =====
+                        alert('✅ Speech generated successfully!');
+
+                        await loadResult();
+                    } else if (data.status === 'error') {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                        if (elapsedTimer) clearInterval(elapsedTimer);
+
+                        document.getElementById('statusText').textContent = '❌ Error';
+                        document.getElementById('statusBadge').textContent = 'Error';
+                        document.getElementById('statusBadge').className = 'badge-status badge-error';
+                        document.getElementById('statusMessage').textContent = data.error || 'Unknown error';
+                        document.getElementById('generateBtn').disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 2000);
+        }
+        function downloadTiming() {
+            if (taskId) {
+                window.open(`${API_BASE_URL}/api/tts/timing/${taskId}`, '_blank');
+            }
+        }
+    </script>
+    <script src="/static/js/i18n.js"></script>
+</body>
+
+</html>

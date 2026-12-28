@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Movie Recap &amp; Story Analysis Studio - AI Video Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-soft: #EEF2FF;
+            --gold: #F59E0B;
+            --gold-dark: #D97706;
+            --canvas: #F1F5F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--canvas);
+            font-family: "Inter", "Kantumruy Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            min-block-size: 100dvh;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .studio-page {
+            max-inline-size: 1360px;
+            margin-inline: auto;
+            padding: 1.25rem 1.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Standalone-only Header (auto-hidden inside Dashboard iframe) */
+        .standalone-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 0.95rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        body.is-embedded .standalone-header {
+            display: none;
+        }
+
+        /* Compact Studio Strip */
+        .studio-strip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.7rem 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .strip-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-inline-size: 0;
+        }
+
+        .recap-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #FFFFFF;
+            padding: 0.34rem 0.75rem;
+            border-radius: 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .stepper-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .step-pill .step-num {
+            inline-size: 18px;
+            block-size: 18px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .step-pill.active .step-num {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .step-pill.done {
+            background: #ECFDF5;
+            color: #059669;
+            border-color: #A7F3D0;
+        }
+
+        .step-pill.done .step-num {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        /* 2-Column Studio Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+            gap: 1.15rem;
+            align-items: start;
+        }
+
+        .studio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sticky-col {
+            position: sticky;
+            inset-block-start: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-block-end: 1rem;
+        }
+
+        .card-section-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-section-icon {
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .card-section-icon.gold {
+            background: #FEF3C7;
+            color: var(--gold-dark);
+        }
+
+        .model-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.24rem 0.65rem;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .model-pill-dot {
+            inline-size: 6px;
+            block-size: 6px;
+            border-radius: 50%;
+            background: #22C55E;
+        }
+
+        /* Segmented Input Tabs */
+        .nav-pills-custom {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 4px;
+            border-radius: 12px;
+            margin-block-end: 1rem;
+        }
+
+        .nav-pills-custom .pill-btn {
+            padding: 0.52rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+        }
+
+        .nav-pills-custom .pill-btn:hover {
+            color: var(--text);
+        }
+
+        .nav-pills-custom .pill-btn.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Upload Dropzone */
+        .upload-dropzone {
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 1.65rem 1.2rem;
+            text-align: center;
+            background: var(--surface-subtle);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-block-size: 172px;
+        }
+
+        .upload-dropzone:hover,
+        .upload-dropzone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .drop-icon-circle {
+            inline-size: 48px;
+            block-size: 48px;
+            border-radius: 14px;
+            background: #FEF3C7;
+            color: var(--gold-dark);
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            margin-block-end: 0.7rem;
+        }
+
+        .format-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-block-start: 0.65rem;
+        }
+
+        .format-chip {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--surface);
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        .selected-file-pill {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 12px;
+            background: #F0FDF4;
+            border: 1px solid #86EFAC;
+            margin-block-start: 0.7rem;
+        }
+
+        .selected-file-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-inline-size: 0;
+        }
+
+        .selected-file-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .selected-file-size {
+            font-size: 0.72rem;
+            color: #059669;
+            font-weight: 600;
+        }
+
+        /* Form Controls */
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-block-end: 0.35rem;
+        }
+
+        .form-label-custom {
+            display: block;
+            font-size: 0.775rem;
+            font-weight: 600;
+            color: #475569;
+            margin-block-end: 0.35rem;
+        }
+
+        .field-label-row .form-label-custom {
+            margin-block-end: 0;
+        }
+
+        .optional-tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #94A3B8;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .form-select-custom,
+        .form-control-custom {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 0.56rem 0.8rem;
+            font-size: 0.83rem;
+            background: var(--surface-subtle);
+            color: var(--text);
+            transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+            inline-size: 100%;
+        }
+
+        .form-select-custom:focus,
+        .form-control-custom:focus {
+            border-color: var(--primary);
+            background: var(--surface);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.8rem;
+            margin-block-start: 1rem;
+        }
+
+        .config-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Primary CTA Button */
+        .btn-analyze {
+            inline-size: 100%;
+            margin-block-start: 1rem;
+            border: none;
+            border-radius: 11px;
+            padding: 0.72rem 1.25rem;
+            background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(79, 70, 229, 0.26);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .btn-analyze:hover {
+            background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+            transform: translateY(-1px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px rgba(79, 70, 229, 0.34);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Inline Progress Card */
+        .progress-box {
+            display: none;
+            margin-block-start: 1rem;
+            padding: 0.95rem 1rem;
+            border-radius: 13px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+        }
+
+        .progress-box.is-warn {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+        }
+
+        .progress-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-block-end: 0.5rem;
+            font-size: 0.78rem;
+        }
+
+        .progress-track {
+            inline-size: 100%;
+            block-size: 8px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            block-size: 100%;
+            inline-size: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 55%, #F59E0B 100%);
+            transition: inline-size 0.35s ease;
+        }
+
+        /* Empty Placeholder */
+        .empty-state {
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .empty-icon {
+            inline-size: 62px;
+            block-size: 62px;
+            border-radius: 18px;
+            background: #FEF3C7;
+            color: var(--gold-dark);
+            display: grid;
+            place-items: center;
+            font-size: 1.6rem;
+            margin-block-end: 0.35rem;
+        }
+
+        .empty-state h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            max-inline-size: 46ch;
+        }
+
+        .empty-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-block-start: 0.65rem;
+        }
+
+        .empty-step-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.72rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* Result Header Banner */
+        .result-header {
+            background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.1rem 1.2rem;
+            margin-block-end: 1rem;
+        }
+
+        .result-header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .result-meta-col {
+            flex: 1 1 320px;
+            min-inline-size: 0;
+        }
+
+        .result-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-block-end: 0.45rem;
+        }
+
+        .badge-ready {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-meta.primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .result-title {
+            margin: 0 0 0.3rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: var(--text);
+        }
+
+        .result-logline {
+            margin: 0;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .result-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            margin-block-start: 0.85rem;
+            padding-block-start: 0.8rem;
+            border-block-start: 1px solid #E2E8F0;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .action-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            padding: 0.42rem 0.82rem;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .action-pill-btn:hover {
+            background: var(--primary-soft);
+            border-color: rgba(99, 102, 241, 0.35);
+            color: var(--primary);
+        }
+
+        .action-pill-btn.accent {
+            background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+            border-color: transparent;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+        }
+
+        .action-pill-btn.accent:hover {
+            background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+            color: #FFFFFF;
+        }
+
+        /* Result Sub-Tabs */
+        .result-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 4px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-block-end: 1rem;
+        }
+
+        .result-tabs .nav-link {
+            border-radius: 8px;
+            padding: 0.48rem 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .result-tabs .nav-link.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Inner Result Blocks */
+        .sub-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.1rem 1.2rem;
+            margin-block-end: 0.9rem;
+        }
+
+        .meaning-highlight-box {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-inline-start: 4px solid var(--gold);
+            padding: 1rem 1.1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            line-height: 1.65;
+            color: #78350F;
+        }
+
+        .character-tag {
+            background: var(--surface-subtle);
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            margin-inline-end: 6px;
+            margin-block-end: 6px;
+            display: inline-block;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .twist-item {
+            background: #FDF2F8;
+            border: 1px solid #FBCFE8;
+            border-inline-start: 3px solid #EC4899;
+            border-radius: 10px;
+            padding: 0.65rem 0.9rem;
+            margin-block-end: 0.55rem;
+            font-size: 0.82rem;
+            color: #831843;
+        }
+
+        /* Timeline Items */
+        .segment-timeline-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 0.95rem 1.05rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .segment-timeline-item:hover {
+            border-color: #A5B4FC;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timestamp-badge {
+            background: #F1F5F9;
+            color: #0F172A;
+            font-weight: 700;
+            font-size: 0.74rem;
+            padding: 3px 9px;
+            border-radius: 7px;
+            border: 1px solid #CBD5E1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .scene-action-box {
+            background: #F8FAFC;
+            border-radius: 9px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.8rem;
+            color: #334155;
+            border-inline-start: 3px solid #3B82F6;
+            margin-block-end: 0.55rem;
+        }
+
+        .scene-meaning-box {
+            background: #FFFBEB;
+            border-radius: 9px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.8rem;
+            color: #78350F;
+            border-inline-start: 3px solid #F59E0B;
+            margin-block-end: 0.55rem;
+        }
+
+        .scene-narration-box {
+            background: #F5F3FF;
+            border-radius: 9px;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.84rem;
+            color: #312E81;
+            border-inline-start: 3px solid var(--primary);
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* Script Editor & TTS */
+        .script-editor {
+            inline-size: 100%;
+            min-block-size: 250px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            font-size: 0.88rem;
+            line-height: 1.75;
+            font-family: inherit;
+            background: var(--surface-subtle);
+            color: var(--text);
+            resize: vertical;
+        }
+
+        .script-editor:focus {
+            background: var(--surface);
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
+
+        .tts-box {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 1rem 1.1rem;
+        }
+
+        /* Toast */
+        .studio-toast {
+            position: fixed;
+            inset-block-end: 1.25rem;
+            inset-inline-end: 1.25rem;
+            z-index: 9999;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .studio-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .sticky-col {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .studio-page {
+                padding: 0.9rem;
+            }
+
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (window.self !== window.top) {
+            document.body.classList.add('is-embedded');
+        }
+    </script>
+
+    <div class="studio-page">
+
+        <!-- Standalone Header (auto-hidden when opened inside Dashboard) -->
+        <header class="standalone-header">
+            <div class="d-flex align-items-center gap-3">
+                <a href="/" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> <span data-i18n="nav.home">Dashboard</span>
+                </a>
+                <h1 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span class="recap-badge"><i class="fa-solid fa-film"></i> Movie Recap</span>
+                </h1>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="openSettingsModal()">
+                    <i class="fa-solid fa-gear me-1"></i> Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Studio Strip -->
+        <div class="studio-strip">
+            <div class="strip-brand">
+                <span class="recap-badge"><i class="fa-solid fa-film"></i> <span data-i18n="recap.badge_title">AI Movie Recap</span></span>
+            </div>
+            <div class="stepper-pills" aria-label="Workflow steps">
+                <span class="step-pill active" id="stepPill1"><span class="step-num">1</span> <span data-i18n="recap.step1">Source</span></span>
+                <span class="step-pill" id="stepPill2"><span class="step-num">2</span> <span data-i18n="recap.step2">Analyze</span></span>
+                <span class="step-pill" id="stepPill3"><span class="step-num">3</span> <span data-i18n="recap.step3">Script &amp; Voice</span></span>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+
+            <!-- Left Column: Input & Settings -->
+            <div class="sticky-col">
+                <section class="studio-card" aria-labelledby="inputCardHeading">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="inputCardHeading">
+                            <span class="card-section-icon gold"><i class="fa-solid fa-clapperboard"></i></span>
+                            <span data-i18n="recap.input_heading">Source &amp; Settings</span>
+                        </h2>
+                        <span class="model-pill">
+                            <span class="model-pill-dot" aria-hidden="true"></span>
+                            <span id="activeModelBadge">Gemini AI</span>
+                        </span>
+                    </div>
+
+                    <!-- Segmented Input Tabs -->
+                    <div class="nav-pills-custom" role="tablist">
+                        <button type="button" class="pill-btn active" id="tabVideoBtn" onclick="switchInputTab('video')">
+                            <i class="fa-solid fa-video"></i> <span data-i18n="recap.tab_video">Video / Audio</span>
+                        </button>
+                        <button type="button" class="pill-btn" id="tabTextBtn" onclick="switchInputTab('text')">
+                            <i class="fa-solid fa-file-lines"></i> <span data-i18n="recap.tab_text">Text / Script</span>
+                        </button>
+                    </div>
+
+                    <!-- Video / Audio Input Area -->
+                    <div id="videoInputSection">
+                        <div class="upload-dropzone" id="dropArea" onclick="document.getElementById('fileInput').click()">
+                            <div class="drop-icon-circle">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="fw-bold small text-dark" id="fileNameLabel" data-i18n="recap.drop_title">Click or drag &amp; drop video / audio</div>
+                            <div class="text-muted mt-1" style="font-size: 0.76rem;" data-i18n="recap.drop_sub">Supports up to 2GB media files</div>
+                            <div class="format-chips">
+                                <span class="format-chip">MP4</span>
+                                <span class="format-chip">MKV</span>
+                                <span class="format-chip">MOV</span>
+                                <span class="format-chip">MP3</span>
+                                <span class="format-chip">WAV</span>
+                            </div>
+                        </div>
+                        <input type="file" id="fileInput" accept="video/*,audio/*" style="display: none;" onchange="handleFileSelected(this)">
+
+                        <div id="fileInfoBox" class="selected-file-pill">
+                            <div class="selected-file-meta">
+                                <i class="fa-solid fa-circle-check text-success"></i>
+                                <div style="min-width: 0;">
+                                    <div class="selected-file-name" id="selectedFileName"></div>
+                                    <div class="selected-file-size" id="selectedFileSize"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" onclick="clearSelectedFile()" aria-label="Remove selected file">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Text / Script Input Area -->
+                    <div id="textInputSection" style="display: none;">
+                        <label for="textInput" class="form-label-custom" data-i18n="recap.text_label">Paste story text, subtitles, or transcript</label>
+                        <textarea class="form-control-custom" id="textInput" rows="6" data-i18n-placeholder="recap.text_placeholder" placeholder="Paste plot summary, SRT, or transcript for AI to analyze and recap..."></textarea>
+                    </div>
+
+                    <!-- Settings Grid -->
+                    <div class="config-grid">
+                        <div>
+                            <label for="geminiModelSelect" class="form-label-custom" data-i18n="recap.model_label">AI Model</label>
+                            <select class="form-select-custom" id="geminiModelSelect" onchange="syncModelBadge()">
+                                <option value="gemini-3.6-flash" selected>Gemini 3.6 Flash</option>
+                                <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                                <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+                                <option value="gemini-3.6-pro">Gemini 3.6 Pro</option>
+                                <option value="gemini-3.5-pro">Gemini 3.5 Pro</option>
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="recapToneSelect" class="form-label-custom" data-i18n="recap.tone_label">Style</label>
+                            <select class="form-select-custom" id="recapToneSelect">
+                                <option value="engaging" selected data-i18n="recap.tone.engaging">Engaging (YouTube)</option>
+                                <option value="dramatic" data-i18n="recap.tone.dramatic">Suspense &amp; Thriller</option>
+                                <option value="philosophical" data-i18n="recap.tone.philosophical">Deep &amp; Philosophical</option>
+                                <option value="humorous" data-i18n="recap.tone.humorous">Fun &amp; Humorous</option>
+                                <option value="fast_paced" data-i18n="recap.tone.fast_paced">Fast &amp; Short (Reels)</option>
+                            </select>
+                        </div>
+
+                        <div class="config-full">
+                            <div class="field-label-row">
+                                <label for="customNotesInput" class="form-label-custom" data-i18n="recap.notes_label">Notes</label>
+                                <span class="optional-tag" data-i18n="story.optional_tag">Optional</span>
+                            </div>
+                            <input type="text" class="form-control-custom" id="customNotesInput" data-i18n-placeholder="recap.notes_placeholder" placeholder="e.g. Focus on the main character, explain the ending clearly...">
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Button -->
+                    <button type="button" class="btn-analyze" id="startAnalyzeBtn" onclick="startAnalysis()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span data-i18n="recap.analyze_btn">Analyze &amp; Recap</span>
+                        <i class="fa-solid fa-arrow-right" style="font-size: 0.78rem; opacity: 0.85;"></i>
+                    </button>
+
+                    <!-- Inline Progress Box -->
+                    <div class="progress-box" id="progressBox" aria-live="polite">
+                        <div class="progress-meta-row">
+                            <span class="fw-semibold text-dark text-truncate" id="progressStatusText">Processing...</span>
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span class="text-muted" style="font-family: ui-monospace, monospace; font-size: 0.72rem;" id="recapTimerText">00:00</span>
+                                <span class="fw-bold text-primary" id="progressPercent">0%</span>
+                            </div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Results Workspace -->
+            <div>
+                <section class="studio-card" aria-labelledby="resultsHeading">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="resultsHeading">
+                            <span class="card-section-icon"><i class="fa-solid fa-book-open"></i></span>
+                            <span data-i18n="recap.results_heading">Analysis &amp; Recap Script</span>
+                        </h2>
+                        <span class="badge bg-light text-secondary border fw-semibold" id="resultsStatusPill" data-i18n="recap.status_waiting">Ready</span>
+                    </div>
+
+                    <!-- Empty State before analysis -->
+                    <div id="resultsPlaceholder" class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-film"></i>
+                        </div>
+                        <h3 data-i18n="recap.empty_title">No analysis yet</h3>
+                        <p data-i18n="recap.empty_sub">Upload a video/audio file or paste a transcript on the left, then click Analyze &amp; Recap.</p>
+                        <div class="empty-steps">
+                            <span class="empty-step-chip"><i class="fa-solid fa-lightbulb text-warning"></i> <span data-i18n="recap.chip_meaning">Story Meaning</span></span>
+                            <span class="empty-step-chip"><i class="fa-solid fa-timeline text-primary"></i> <span data-i18n="recap.chip_timeline">Scene Timeline</span></span>
+                            <span class="empty-step-chip"><i class="fa-solid fa-volume-high text-success"></i> <span data-i18n="recap.chip_voice">Khmer Voiceover</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Results Content Container -->
+                    <div id="resultsContent" style="display: none;">
+
+                        <!-- Result Header Banner -->
+                        <div class="result-header">
+                            <div class="result-header-top">
+                                <div class="result-meta-col">
+                                    <div class="result-badges-row">
+                                        <span class="badge-ready">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span data-i18n="recap.done_badge">Completed</span>
+                                        </span>
+                                        <span class="badge-meta primary" id="resSegmentCountBadge">0 Scenes</span>
+                                        <span class="badge-meta" id="resDurationBadge" style="display: none;">00:00</span>
+                                        <span class="badge-meta" id="resGenre">Genre</span>
+                                    </div>
+                                    <h3 class="result-title" id="resTitle">Movie Title</h3>
+                                    <p class="result-logline" id="resLogline"></p>
+                                </div>
+                                <div class="toolbar-group" id="quickDubCard" style="display: none;">
+                                    <button type="button" class="action-pill-btn accent" onclick="sendToDubber()">
+                                        <i class="fa-solid fa-microphone-lines"></i>
+                                        <span data-i18n="story.btn_dubber">Video Dubber</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="result-toolbar" id="exportButtonGroup" style="display: none;">
+                                <div class="toolbar-group">
+                                    <button type="button" class="action-pill-btn" onclick="copyScript()">
+                                        <i class="fa-regular fa-copy text-primary"></i>
+                                        <span data-i18n="recap.copy_script">Copy Script</span>
+                                    </button>
+                                </div>
+                                <div class="toolbar-group">
+                                    <button type="button" class="action-pill-btn" onclick="downloadResult('txt')">
+                                        <i class="fa-regular fa-file-lines text-secondary"></i> TXT
+                                    </button>
+                                    <button type="button" class="action-pill-btn" onclick="downloadResult('srt')">
+                                        <i class="fa-solid fa-closed-captioning text-secondary"></i> SRT
+                                    </button>
+                                    <button type="button" class="action-pill-btn" onclick="downloadResult('json')">
+                                        <i class="fa-solid fa-code text-secondary"></i> JSON
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Result Tabs -->
+                        <ul class="nav result-tabs" id="recapResultTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">
+                                    <i class="fa-solid fa-lightbulb me-1"></i> <span data-i18n="recap.tab_overview">Story &amp; Meaning</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-timeline" type="button" role="tab">
+                                    <i class="fa-solid fa-timeline me-1"></i> <span data-i18n="recap.tab_timeline">Scene Timeline</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-script-voice" type="button" role="tab">
+                                    <i class="fa-solid fa-scroll me-1"></i> <span data-i18n="recap.tab_script">Script &amp; Voice</span>
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- Tab 1: Story & Meaning -->
+                            <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+                                <div class="sub-card">
+                                    <div class="meaning-highlight-box">
+                                        <div class="fw-bold mb-1" data-i18n="recap.meaning_title">Story Meaning &amp; Subtext</div>
+                                        <div id="resMeaning">—</div>
+                                    </div>
+
+                                    <div class="row g-3 mt-2">
+                                        <div class="col-md-6">
+                                            <div class="fw-bold small text-secondary mb-1">
+                                                <i class="fa-solid fa-graduation-cap me-1 text-primary"></i>
+                                                <span data-i18n="recap.moral_title">Moral Lesson</span>
+                                            </div>
+                                            <div class="small text-muted" id="resMoral">—</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="fw-bold small text-secondary mb-1">
+                                                <i class="fa-solid fa-users me-1 text-primary"></i>
+                                                <span data-i18n="recap.characters_title">Key Characters</span>
+                                            </div>
+                                            <div id="resCharacters"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3 pt-3 border-top" id="twistsContainer" style="display: none;">
+                                        <div class="fw-bold small text-danger mb-2">
+                                            <i class="fa-solid fa-bolt me-1"></i>
+                                            <span data-i18n="recap.twists_title">Plot Twists</span>
+                                        </div>
+                                        <div id="resTwists"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Scene Timeline -->
+                            <div class="tab-pane fade" id="tab-timeline" role="tabpanel">
+                                <div id="sceneTimelineCard">
+                                    <div id="sceneSegmentsContainer" class="d-flex flex-column gap-2">
+                                        <!-- Rendered dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 3: Script & Voiceover -->
+                            <div class="tab-pane fade" id="tab-script-voice" role="tabpanel">
+                                <div class="sub-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold small text-dark">
+                                            <i class="fa-solid fa-scroll text-primary me-1"></i>
+                                            <span data-i18n="recap.script_title">Full Recap Script</span>
+                                        </span>
+                                        <span class="badge bg-light text-secondary border" id="resWordCount">0 words</span>
+                                    </div>
+                                    <textarea class="script-editor" id="resScriptText" data-i18n-placeholder="recap.script_placeholder" placeholder="Movie recap script..."></textarea>
+                                </div>
+
+                                <div class="tts-box">
+                                    <div class="fw-bold small text-dark mb-2">
+                                        <i class="fa-solid fa-volume-high text-primary me-1"></i>
+                                        <span data-i18n="recap.tts_title">Khmer TTS Voiceover</span>
+                                    </div>
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-md-5">
+                                            <select class="form-select-custom" id="ttsVoiceSelect">
+                                                <option value="voxcpm-narration" selected>VoxCPM 2: Cinematic Pro</option>
+                                                <option value="voxcpm-male">VoxCPM 2: Ultra Male Pro</option>
+                                                <option value="voxcpm-female">VoxCPM 2: Ultra Female Pro</option>
+                                                <option value="female-narration">Edge TTS: Sreymom (Narration)</option>
+                                                <option value="male-narration">Edge TTS: Piseth (Narration)</option>
+                                                <option value="female">Edge TTS: Female</option>
+                                                <option value="male">Edge TTS: Male</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select class="form-select-custom" id="ttsSpeedSelect">
+                                                <option value="-10%">0.9x</option>
+                                                <option value="+0%" selected>1.0x</option>
+                                                <option value="+10%">1.1x</option>
+                                                <option value="+20%">1.2x</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button type="button" class="btn-analyze" style="margin-top: 0; padding: 0.56rem 1rem;" id="generateTtsBtn" onclick="generateRecapAudio()">
+                                                <i class="fa-solid fa-play"></i>
+                                                <span data-i18n="recap.gen_voice_btn">Generate Voice</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="audioPlayerContainer" class="mt-3 p-2 bg-white rounded-3 border" style="display: none;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+                                            <span class="small fw-semibold text-success"><i class="fa-solid fa-circle-check me-1"></i> <span data-i18n="recap.audio_ready">Voiceover Ready</span></span>
+                                            <a id="downloadAudioLink" href="#" download class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+                                                <i class="fa-solid fa-download me-1"></i> MP3
+                                            </a>
+                                        </div>
+                                        <audio id="recapAudioPlayer" controls class="w-100" style="height: 36px;"></audio>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast -->
+    <div class="studio-toast" id="studioToast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check text-success"></i>
+        <span id="studioToastText">Copied!</span>
+    </div>
+
+    <!-- Standalone Settings Modal Fallback -->
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-gear text-primary me-2"></i>Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="modalApiKey">Gemini API Key</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-control-custom" id="modalApiKey" placeholder="Enter Gemini API Key">
+                            <button class="btn btn-outline-secondary" type="button" onclick="toggleApiKeyVisibility()">
+                                <i class="fa-regular fa-eye" id="toggleApiKeyIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="modalGeminiModel">Gemini Model</label>
+                        <select class="form-select-custom" id="modalGeminiModel">
+                            <option value="gemini-3.6-flash" selected>Gemini 3.6 Flash</option>
+                            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                            <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+                            <option value="gemini-3.6-pro">Gemini 3.6 Pro</option>
+                            <option value="gemini-3.5-pro">Gemini 3.5 Pro</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom" for="modalDefaultVoice">Default Narrator Voice</label>
+                        <select class="form-select-custom" id="modalDefaultVoice">
+                            <option value="voxcpm-narration" selected>VoxCPM 2 - Cinematic Pro</option>
+                            <option value="voxcpm-male">VoxCPM 2 - Ultra Male Pro</option>
+                            <option value="voxcpm-female">VoxCPM 2 - Ultra Female Pro</option>
+                            <option value="female-narration">Edge TTS - Sreymom</option>
+                            <option value="male-narration">Edge TTS - Piseth</option>
+                        </select>
+                    </div>
+                    <div id="testResultBox" style="display: none;" class="p-2 rounded mb-2 small"></div>
+                    <button type="button" class="btn btn-sm btn-outline-info w-100 rounded-pill" id="testBtn" onclick="testGeminiConnection()">
+                        <i class="fa-solid fa-vial me-1"></i> Test Gemini Connection
+                    </button>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" onclick="saveModalSettings()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    <script>
+        let currentTaskData = null;
+        let currentTaskId = null;
+        let pollInterval = null;
+        let elapsedTimer = null;
+        let elapsedStartMs = 0;
+        let selectedFile = null;
+        let currentInputTab = 'video';
+        let settingsModalInstance = null;
+        let toastTimer = null;
+
+        function tr(key, fallback) {
+            return window.AppI18n ? window.AppI18n.t(key, fallback) : fallback;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('studioToast');
+            document.getElementById('studioToastText').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function setStepState(step) {
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+            const p3 = document.getElementById('stepPill3');
+            [p1, p2, p3].forEach((el) => el.classList.remove('active', 'done'));
+            if (step === 1) {
+                p1.classList.add('active');
+            } else if (step === 2) {
+                p1.classList.add('done');
+                p2.classList.add('active');
+            } else if (step === 3) {
+                p1.classList.add('done');
+                p2.classList.add('done');
+                p3.classList.add('active');
+            }
+        }
+
+        function syncModelBadge() {
+            const sel = document.getElementById('geminiModelSelect');
+            const badge = document.getElementById('activeModelBadge');
+            if (sel && badge) badge.textContent = sel.value;
+        }
+
+        function startElapsedTimer() {
+            stopElapsedTimer();
+            elapsedStartMs = Date.now();
+            const el = document.getElementById('recapTimerText');
+            if (el) el.textContent = '00:00';
+            elapsedTimer = setInterval(() => {
+                const sec = Math.floor((Date.now() - elapsedStartMs) / 1000);
+                const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+                const ss = String(sec % 60).padStart(2, '0');
+                if (el) el.textContent = `${mm}:${ss}`;
+            }, 1000);
+        }
+
+        function stopElapsedTimer() {
+            if (elapsedTimer) {
+                clearInterval(elapsedTimer);
+                elapsedTimer = null;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGlobalSettings();
+            syncModelBadge();
+            settingsModalInstance = new bootstrap.Modal(document.getElementById('settingsModal'));
+
+            const dropArea = document.getElementById('dropArea');
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropArea.classList.add('dragover');
+                }, false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropArea.classList.remove('dragover');
+                }, false);
+            });
+            dropArea.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt.files.length) {
+                    handleFileObject(dt.files[0]);
+                }
+            });
+        });
+
+        function switchInputTab(tab) {
+            currentInputTab = tab;
+            document.getElementById('tabVideoBtn').classList.toggle('active', tab === 'video');
+            document.getElementById('tabTextBtn').classList.toggle('active', tab === 'text');
+            document.getElementById('videoInputSection').style.display = tab === 'video' ? 'block' : 'none';
+            document.getElementById('textInputSection').style.display = tab === 'text' ? 'block' : 'none';
+        }
+
+        function handleFileSelected(input) {
+            if (input.files.length) {
+                handleFileObject(input.files[0]);
+            }
+        }
+
+        function handleFileObject(file) {
+            selectedFile = file;
+            document.getElementById('fileNameLabel').textContent = file.name;
+            document.getElementById('fileInfoBox').style.display = 'flex';
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileSize').textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function clearSelectedFile() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileInfoBox').style.display = 'none';
+            document.getElementById('fileNameLabel').textContent = tr('recap.drop_title', 'Click or drag & drop video / audio');
+        }
+
+        function updateProgressUI(percent, message) {
+            const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+            const box = document.getElementById('progressBox');
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressPercent').textContent = pct + '%';
+            if (message) {
+                document.getElementById('progressStatusText').textContent = message;
+            }
+            if (box) {
+                const isWarn = /503|429|high demand|មមាញឹក|ប្តូរទៅប្រើ|retry|wait/i.test(String(message || ''));
+                box.classList.toggle('is-warn', isWarn);
+            }
+        }
+
+        async function startAnalysis() {
+            const model = document.getElementById('geminiModelSelect').value;
+            const tone = document.getElementById('recapToneSelect').value;
+            const notes = document.getElementById('customNotesInput').value.trim();
+
+            const btn = document.getElementById('startAnalyzeBtn');
+            const progressBox = document.getElementById('progressBox');
+
+            if (currentInputTab === 'video') {
+                if (!selectedFile) {
+                    alert(tr('recap.alert_no_file', 'Please select a video or audio file first!'));
+                    return;
+                }
+            } else {
+                const text = document.getElementById('textInput').value.trim();
+                if (!text) {
+                    alert(tr('recap.alert_no_text', 'Please enter story text or transcript first!'));
+                    return;
+                }
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Analyzing...</span>';
+            progressBox.style.display = 'block';
+            setStepState(2);
+            startElapsedTimer();
+            updateProgressUI(10, tr('recap.uploading', 'Uploading & preparing data...'));
+
+            try {
+                let res;
+                if (currentInputTab === 'video') {
+                    const formData = new FormData();
+                    formData.append('file', selectedFile);
+                    formData.append('model', model);
+                    formData.append('tone', tone);
+                    formData.append('custom_notes', notes);
+
+                    res = await fetch('/api/recap/analyze', {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    res = await fetch('/api/recap/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            text: document.getElementById('textInput').value.trim(),
+                            model: model,
+                            tone: tone,
+                            custom_notes: notes
+                        })
+                    });
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to start analysis');
+                }
+
+                currentTaskId = data.task_id;
+                startPolling(currentTaskId);
+
+            } catch (e) {
+                stopElapsedTimer();
+                setStepState(1);
+                alert('Error: ' + e.message);
+                resetAnalyzeBtn();
+            }
+        }
+
+        function startPolling(taskId) {
+            if (pollInterval) clearInterval(pollInterval);
+
+            pollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/recap/status/${taskId}`);
+                    const data = await res.json();
+
+                    if (data.status === 'processing') {
+                        updateProgressUI(data.progress || 20, data.message || 'Analyzing...');
+                    } else if (data.status === 'done') {
+                        clearInterval(pollInterval);
+                        pollInterval = null;
+                        stopElapsedTimer();
+                        updateProgressUI(100, tr('recap.done_badge', 'Completed'));
+                        await loadResult(taskId);
+                        setStepState(3);
+                        resetAnalyzeBtn();
+                    } else if (data.status === 'error') {
+                        clearInterval(pollInterval);
+                        pollInterval = null;
+                        stopElapsedTimer();
+                        setStepState(1);
+                        alert('Analysis error: ' + (data.message || 'Error'));
+                        resetAnalyzeBtn();
+                    }
+                } catch (e) {
+                    console.error('Polling error:', e);
+                }
+            }, 2500);
+        }
+
+        async function loadResult(taskId) {
+            try {
+                const res = await fetch(`/api/recap/result/${taskId}`);
+                const data = await res.json();
+                if (data.success && data.result) {
+                    currentTaskData = data.result;
+                    renderResults(data.result);
+                }
+            } catch (e) {
+                console.error('Load result error:', e);
+            }
+        }
+
+        function renderResults(res) {
+            document.getElementById('resultsPlaceholder').style.display = 'none';
+            document.getElementById('resultsContent').style.display = 'block';
+            document.getElementById('exportButtonGroup').style.display = 'flex';
+            document.getElementById('quickDubCard').style.display = 'flex';
+            const pill = document.getElementById('resultsStatusPill');
+            if (pill) {
+                pill.textContent = tr('recap.done_badge', 'Completed');
+                pill.className = 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 fw-semibold';
+            }
+
+            document.getElementById('resTitle').textContent = res.title || 'Untitled Story';
+            document.getElementById('resGenre').textContent = res.genre || 'General';
+            document.getElementById('resLogline').textContent = res.logline || '';
+            document.getElementById('resMeaning').textContent = res.story_meaning || '—';
+            document.getElementById('resMoral').textContent = res.moral_lesson || '—';
+
+            const charContainer = document.getElementById('resCharacters');
+            charContainer.innerHTML = '';
+            if (res.characters && res.characters.length) {
+                res.characters.forEach(c => {
+                    const tag = document.createElement('span');
+                    tag.className = 'character-tag';
+                    tag.innerHTML = `<strong>${escapeHtml(c.name)}:</strong> ${escapeHtml(c.role || '')}`;
+                    charContainer.appendChild(tag);
+                });
+            } else {
+                charContainer.textContent = '—';
+            }
+
+            const twistsBox = document.getElementById('twistsContainer');
+            const resTwists = document.getElementById('resTwists');
+            resTwists.innerHTML = '';
+            if (res.key_twists && res.key_twists.length) {
+                twistsBox.style.display = 'block';
+                res.key_twists.forEach(t => {
+                    const div = document.createElement('div');
+                    div.className = 'twist-item';
+                    div.innerHTML = `<i class="fa-solid fa-bolt me-1"></i> ${escapeHtml(t)}`;
+                    resTwists.appendChild(div);
+                });
+            } else {
+                twistsBox.style.display = 'none';
+            }
+
+            const segContainer = document.getElementById('sceneSegmentsContainer');
+            segContainer.innerHTML = '';
+            const segs = res.segments || [];
+            document.getElementById('resSegmentCountBadge').textContent = `${segs.length} ${tr('story.res_scenes', 'Scenes')}`;
+
+            if (res.media_duration_formatted) {
+                const durBadge = document.getElementById('resDurationBadge');
+                durBadge.style.display = 'inline-flex';
+                durBadge.innerHTML = `<i class="fa-regular fa-clock"></i> ${escapeHtml(res.media_duration_formatted)}`;
+            }
+
+            if (segs.length > 0) {
+                segs.forEach((seg, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'segment-timeline-item';
+
+                    const ts = seg.timestamp || `${seg.start}s - ${seg.end}s`;
+                    const dur = seg.duration ? `${seg.duration}s` : '';
+                    const actionHtml = seg.scene_action ? `
+                        <div class="scene-action-box">
+                            <i class="fa-solid fa-clapperboard me-1 text-primary"></i> ${escapeHtml(seg.scene_action)}
+                        </div>` : '';
+                    const meaningHtml = seg.scene_meaning ? `
+                        <div class="scene-meaning-box">
+                            <i class="fa-solid fa-lightbulb me-1 text-warning"></i> ${escapeHtml(seg.scene_meaning)}
+                        </div>` : '';
+                    const narrationText = seg.narration_text || seg.text || '';
+
+                    item.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-dark rounded-pill" style="font-size: 11px;">#${idx + 1}</span>
+                                <span class="timestamp-badge"><i class="fa-regular fa-clock me-1"></i> ${escapeHtml(ts)}</span>
+                                ${dur ? `<span class="badge bg-light text-secondary border" style="font-size: 11px;">${escapeHtml(dur)}</span>` : ''}
+                            </div>
+                        </div>
+                        ${actionHtml}
+                        ${meaningHtml}
+                        <div class="scene-narration-box">
+                            <div>${escapeHtml(narrationText)}</div>
+                        </div>
+                    `;
+                    segContainer.appendChild(item);
+                });
+            } else {
+                segContainer.innerHTML = '<div class="text-muted small text-center py-4">No timestamped scenes available.</div>';
+            }
+
+            const scriptBox = document.getElementById('resScriptText');
+            scriptBox.value = res.recap_script || '';
+            updateWordCount();
+            scriptBox.oninput = updateWordCount;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('resScriptText').value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            const unit = window.AppI18n && window.AppI18n.getLang() === 'km' ? 'ពាក្យ' : 'words';
+            document.getElementById('resWordCount').textContent = `${words} ${unit}`;
+        }
+
+        function resetAnalyzeBtn() {
+            const btn = document.getElementById('startAnalyzeBtn');
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="recap.analyze_btn">${tr('recap.analyze_btn', 'Analyze & Recap')}</span> <i class="fa-solid fa-arrow-right" style="font-size: 0.78rem; opacity: 0.85;"></i>`;
+        }
+
+        async function generateRecapAudio() {
+            const scriptText = document.getElementById('resScriptText').value.trim();
+            if (!scriptText) {
+                alert('No script text available!');
+                return;
+            }
+
+            const voice = document.getElementById('ttsVoiceSelect').value;
+            const speed = document.getElementById('ttsSpeedSelect').value;
+            const btn = document.getElementById('generateTtsBtn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Generating...</span>';
+
+            try {
+                const res = await fetch('/api/recap/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: scriptText, voice: voice, speed: speed })
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to generate voiceover');
+                }
+
+                const player = document.getElementById('recapAudioPlayer');
+                player.src = data.audio_url;
+                player.play();
+                document.getElementById('audioPlayerContainer').style.display = 'block';
+                document.getElementById('downloadAudioLink').href = data.audio_url;
+
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span data-i18n="recap.gen_voice_btn">${tr('recap.gen_voice_btn', 'Generate Voice')}</span>`;
+            }
+        }
+
+        function copyScript() {
+            const text = document.getElementById('resScriptText').value;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(tr('recap.copied_toast', 'Script copied to clipboard!'));
+            });
+        }
+
+        function downloadResult(type) {
+            if (!currentTaskId) return;
+            window.location.href = `/api/recap/download/${currentTaskId}/${type}`;
+        }
+
+        function sendToDubber() {
+            if (!currentTaskData || !currentTaskData.segments) {
+                alert('No segments available to send!');
+                return;
+            }
+
+            const dubSegments = currentTaskData.segments.map((seg, idx) => ({
+                start: seg.start || (idx * 5),
+                end: seg.end || ((idx + 1) * 5),
+                text: seg.text || seg.narration_text || '',
+                voice: seg.voice || 'female-narration',
+                status: 'pending'
+            }));
+
+            localStorage.setItem('pending_dub_segments', JSON.stringify(dubSegments));
+            localStorage.setItem('pending_dub_title', currentTaskData.title || '');
+
+            if (window.self !== window.top && typeof window.parent?.navigateTo === 'function') {
+                window.parent.navigateTo('dub');
+            } else {
+                window.location.href = '/dub?from=recap';
+            }
+        }
+
+        async function loadGlobalSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.gemini_model) {
+                    document.getElementById('geminiModelSelect').value = data.gemini_model;
+                    document.getElementById('modalGeminiModel').value = data.gemini_model;
+                    syncModelBadge();
+                }
+                if (data.gemini_api_key) {
+                    document.getElementById('modalApiKey').value = data.gemini_api_key;
+                }
+                if (data.default_narrator_voice) {
+                    document.getElementById('modalDefaultVoice').value = data.default_narrator_voice;
+                    if (document.getElementById('ttsVoiceSelect')) {
+                        document.getElementById('ttsVoiceSelect').value = data.default_narrator_voice;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load settings:', e);
+            }
+        }
+
+        function openSettingsModal() {
+            if (window.self !== window.top && typeof window.parent?.openSettingsModal === 'function') {
+                window.parent.openSettingsModal();
+                return;
+            }
+            loadGlobalSettings();
+            document.getElementById('testResultBox').style.display = 'none';
+            settingsModalInstance.show();
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('modalApiKey');
+            const icon = document.getElementById('toggleApiKeyIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        async function testGeminiConnection() {
+            const apiKey = document.getElementById('modalApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            const btn = document.getElementById('testBtn');
+            const resultBox = document.getElementById('testResultBox');
+
+            if (!apiKey) {
+                alert('Please enter Gemini API Key!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testing...';
+            resultBox.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/settings/test-gemini', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gemini_api_key: apiKey, gemini_model: model })
+                });
+                const data = await res.json();
+                resultBox.style.display = 'block';
+                resultBox.className = data.success
+                    ? 'p-2 rounded mb-2 small bg-success bg-opacity-10 text-success border border-success border-opacity-25'
+                    : 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25';
+                resultBox.textContent = data.success ? data.message : data.error;
+            } catch (e) {
+                resultBox.style.display = 'block';
+                resultBox.className = 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger';
+                resultBox.textContent = e.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-vial me-1"></i> Test Gemini Connection';
+            }
+        }
+
+        async function saveModalSettings() {
+            const apiKey = document.getElementById('modalApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            const voice = document.getElementById('modalDefaultVoice').value;
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        gemini_api_key: apiKey,
+                        gemini_model: model,
+                        default_narrator_voice: voice
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('geminiModelSelect').value = model;
+                    syncModelBadge();
+                    if (document.getElementById('ttsVoiceSelect')) {
+                        document.getElementById('ttsVoiceSelect').value = voice;
+                    }
+                    settingsModalInstance.hide();
+                    showToast('Settings saved!');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

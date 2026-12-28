@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Downloader | AI Video Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --yt-red: #EF4444;
+            --yt-red-dark: #DC2626;
+            --yt-soft: #FEF2F2;
+            --primary: #6366F1;
+            --primary-soft: #EEF2FF;
+            --canvas: #F1F5F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--canvas);
+            font-family: "Inter", "Kantumruy Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            min-block-size: 100dvh;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .studio-page {
+            max-inline-size: 1360px;
+            margin-inline: auto;
+            padding: 1.25rem 1.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Standalone-only Header (auto-hidden inside Dashboard iframe) */
+        .standalone-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 0.95rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        body.is-embedded .standalone-header {
+            display: none;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.4rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            transition: all 0.16s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        /* Compact Studio Strip */
+        .studio-strip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.7rem 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .strip-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .yt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: #FFFFFF;
+            padding: 0.34rem 0.85rem;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .stepper-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.26rem 0.68rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            transition: all 0.18s ease;
+        }
+
+        .step-pill .step-num {
+            inline-size: 18px;
+            block-size: 18px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.67rem;
+            font-weight: 700;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--yt-soft);
+            color: var(--yt-red-dark);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .step-pill.active .step-num {
+            background: var(--yt-red);
+            color: #FFFFFF;
+        }
+
+        .step-pill.done {
+            background: #ECFDF5;
+            color: #059669;
+            border-color: #A7F3D0;
+        }
+
+        .step-pill.done .step-num {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        /* 2-Column Workspace */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 1.1rem;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .studio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.95rem 1.2rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .card-head-title {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .head-icon {
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 9px;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.85rem;
+            background: var(--yt-soft);
+            color: var(--yt-red);
+        }
+
+        .head-icon.blue {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .card-body-pad {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.05rem;
+        }
+
+        /* URL Input Bar */
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.45rem;
+        }
+
+        .url-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--surface-subtle);
+            border: 1.5px solid var(--border);
+            border-radius: 13px;
+            padding: 0.32rem 0.38rem 0.32rem 0.85rem;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .url-bar:focus-within {
+            background: #FFFFFF;
+            border-color: var(--yt-red);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+        }
+
+        .url-bar i.url-lead {
+            color: var(--yt-red);
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .url-bar input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            font-size: 0.9rem;
+            color: var(--text);
+            outline: none;
+            padding: 0.42rem 0.25rem;
+        }
+
+        .url-bar input::placeholder {
+            color: #94A3B8;
+        }
+
+        .btn-chip {
+            border: 1px solid var(--border);
+            background: #FFFFFF;
+            color: #475569;
+            border-radius: 9px;
+            padding: 0.42rem 0.72rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-chip:hover {
+            background: #F8FAFC;
+            color: var(--text);
+            border-color: #CBD5E1;
+        }
+
+        .btn-fetch {
+            border: 0;
+            background: #0F172A;
+            color: #FFFFFF;
+            border-radius: 9px;
+            padding: 0.48rem 0.95rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .btn-fetch:hover:not(:disabled) {
+            background: #1E293B;
+        }
+
+        .btn-fetch:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Quality Grid */
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+            gap: 0.55rem;
+        }
+
+        .q-option {
+            border: 1.5px solid var(--border);
+            background: var(--surface-subtle);
+            border-radius: 12px;
+            padding: 0.62rem 0.72rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+            position: relative;
+        }
+
+        .q-option:hover:not(:disabled) {
+            border-color: #FCA5A5;
+            background: #FFFFFF;
+        }
+
+        .q-option.selected {
+            border-color: var(--yt-red);
+            background: var(--yt-soft);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .q-option:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .q-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+        }
+
+        .q-res {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .q-option.selected .q-res {
+            color: var(--yt-red-dark);
+        }
+
+        .q-tag {
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 0.12rem 0.42rem;
+            border-radius: 999px;
+            background: #E2E8F0;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .q-option.selected .q-tag {
+            background: var(--yt-red);
+            color: #FFFFFF;
+        }
+
+        .q-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .quality-note-box {
+            display: none;
+            font-size: 0.78rem;
+            padding: 0.55rem 0.8rem;
+            border-radius: 10px;
+            background: #F0FDF4;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quality-note-box.warn {
+            background: #FFFBEB;
+            color: #92400E;
+            border-color: #FDE68A;
+        }
+
+        .quality-note-box.show {
+            display: flex;
+        }
+
+        /* Primary Download CTA */
+        .btn-download-main {
+            inline-size: 100%;
+            border: 0;
+            border-radius: 13px;
+            padding: 0.82rem 1.25rem;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+            text-decoration: none;
+        }
+
+        .btn-download-main:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(239, 68, 68, 0.34);
+            color: #FFFFFF;
+        }
+
+        .btn-download-main:disabled {
+            opacity: 0.55;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary-soft {
+            inline-size: 100%;
+            border: 1.5px solid var(--border);
+            background: #FFFFFF;
+            color: #334155;
+            border-radius: 12px;
+            padding: 0.68rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary-soft:hover {
+            background: var(--surface-subtle);
+            border-color: #CBD5E1;
+            color: var(--text);
+        }
+
+        /* Error Banner */
+        .err-banner {
+            display: none;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+            border-radius: 12px;
+            padding: 0.72rem 0.95rem;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .err-banner.show {
+            display: block;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.24rem 0.68rem;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .status-pill.running {
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+
+        .status-pill.done {
+            background: #ECFDF5;
+            color: #059669;
+        }
+
+        /* Right Panel Views */
+        .empty-state {
+            text-align: center;
+            padding: 2.4rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .empty-icon {
+            inline-size: 58px;
+            block-size: 58px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+            color: var(--yt-red);
+            font-size: 1.55rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .empty-state h6 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 0;
+            max-inline-size: 360px;
+            line-height: 1.5;
+        }
+
+        .feature-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-top: 0.5rem;
+        }
+
+        .feature-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.3rem 0.68rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            color: #475569;
+        }
+
+        .feature-chip i {
+            color: var(--yt-red);
+            font-size: 0.72rem;
+        }
+
+        /* Video Preview Card */
+        .preview-media-wrap {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0F172A;
+            aspect-ratio: 16 / 9;
+            border: 1px solid var(--border);
+        }
+
+        .preview-media-wrap img,
+        .preview-media-wrap video {
+            inline-size: 100%;
+            block-size: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-media-wrap video {
+            object-fit: contain;
+        }
+
+        .thumb-badge {
+            position: absolute;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.22rem 0.56rem;
+            border-radius: 7px;
+            background: rgba(15, 23, 42, 0.84);
+            color: #FFFFFF;
+            backdrop-filter: blur(4px);
+        }
+
+        .thumb-badge.duration {
+            inset-block-end: 10px;
+            inset-inline-end: 10px;
+        }
+
+        .thumb-badge.res {
+            inset-block-start: 10px;
+            inset-inline-start: 10px;
+            background: rgba(220, 38, 38, 0.92);
+        }
+
+        .video-meta-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .video-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .video-submeta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.85rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .video-submeta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* Progress View */
+        .progress-panel {
+            display: none;
+            padding: 1.4rem 0.5rem;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .progress-panel.show {
+            display: flex;
+        }
+
+        .spinner-ring {
+            inline-size: 46px;
+            block-size: 46px;
+            border-radius: 50%;
+            border: 3.5px solid #FEE2E2;
+            border-top-color: var(--yt-red);
+            animation: spin 0.85s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-track {
+            inline-size: 100%;
+            block-size: 10px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            block-size: 100%;
+            inline-size: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #EF4444, #F97316);
+            transition: inline-size 0.35s ease;
+        }
+
+        .progress-pct {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--yt-red-dark);
+        }
+
+        /* Result View */
+        .result-panel {
+            display: none;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .result-panel.show {
+            display: flex;
+        }
+
+        .result-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 12px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .result-banner.warn {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 0.6rem;
+        }
+
+        @media (max-width: 520px) {
+            .action-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Recent Downloads */
+        .recent-card {
+            display: none;
+        }
+
+        .recent-card.show {
+            display: block;
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 12px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+        }
+
+        .recent-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .recent-thumb {
+            inline-size: 56px;
+            block-size: 34px;
+            border-radius: 7px;
+            object-fit: cover;
+            background: #0F172A;
+            flex-shrink: 0;
+        }
+
+        .recent-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-inline-size: 340px;
+        }
+
+        .recent-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (window.self !== window.top) {
+            document.body.classList.add('is-embedded');
+        }
+    </script>
+
+    <div class="studio-page">
+        <!-- Standalone Header (hidden when inside Dashboard iframe) -->
+        <header class="standalone-header">
+            <div class="d-flex align-items-center gap-3">
+                <a href="/" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span data-i18n="nav.home">Dashboard</span>
+                </a>
+                <div>
+                    <div class="fw-bold" style="font-size:1.05rem;" data-i18n="yt.badge_title">YouTube Downloader</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Compact Studio Pipeline Strip -->
+        <div class="studio-strip">
+            <div class="strip-brand">
+                <span class="yt-badge">
+                    <i class="fa-brands fa-youtube"></i>
+                    <span data-i18n="yt.badge_title">YouTube Downloader</span>
+                </span>
+            </div>
+            <div class="stepper-pills">
+                <span class="step-pill active" id="step1Pill">
+                    <span class="step-num">1</span>
+                    <span data-i18n="yt.step1">Paste URL</span>
+                </span>
+                <span class="step-pill" id="step2Pill">
+                    <span class="step-num">2</span>
+                    <span data-i18n="yt.step2">Select Quality</span>
+                </span>
+                <span class="step-pill" id="step3Pill">
+                    <span class="step-num">3</span>
+                    <span data-i18n="yt.step3">Download MP4</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Main 2-Column Workspace -->
+        <div class="workspace-grid">
+            <!-- Left Column: URL Input & Quality Selection -->
+            <section class="studio-card">
+                <div class="card-head">
+                    <h2 class="card-head-title">
+                        <span class="head-icon"><i class="fa-solid fa-link"></i></span>
+                        <span data-i18n="yt.input_heading">Video Source</span>
+                    </h2>
+                    <span class="badge rounded-pill text-bg-light border" style="font-size:0.72rem; font-weight:600; color:#475569;">MP4 • H.264</span>
+                </div>
+
+                <div class="card-body-pad">
+                    <!-- URL Input -->
+                    <div>
+                        <label for="youtubeUrl" class="field-label" data-i18n="yt.url_label">YouTube Video or Shorts URL</label>
+                        <div class="url-bar">
+                            <i class="fa-brands fa-youtube url-lead"></i>
+                            <input
+                                type="url"
+                                id="youtubeUrl"
+                                data-i18n-placeholder="yt.url_placeholder"
+                                placeholder="https://www.youtube.com/watch?v=... or youtu.be/..."
+                                autocomplete="off"
+                            >
+                            <button type="button" class="btn-chip" onclick="pasteFromClipboard()" title="Paste">
+                                <i class="fa-regular fa-clipboard"></i>
+                                <span data-i18n="yt.paste_btn">Paste</span>
+                            </button>
+                            <button type="button" class="btn-fetch" id="fetchBtn" onclick="fetchInfo()">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span data-i18n="yt.check_btn">Fetch</span>
+                            </button>
+                        </div>
+                        <div id="infoError" class="err-banner mt-2"></div>
+                    </div>
+
+                    <!-- Quality Selector Grid -->
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <label class="field-label mb-0" data-i18n="yt.quality_heading">Video Quality</label>
+                            <span class="small text-muted" id="selectedQualityLabel">1080p Full HD</span>
+                        </div>
+                        <div class="quality-grid" id="qualityGrid"></div>
+                        <div id="qualityNote" class="quality-note-box mt-2"></div>
+                    </div>
+
+                    <!-- Primary Action -->
+                    <div class="pt-1">
+                        <button type="button" class="btn-download-main" id="downloadBtn" onclick="startDownload()">
+                            <i class="fa-solid fa-download"></i>
+                            <span data-i18n="yt.download_btn">Download MP4</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Preview, Progress & Export -->
+            <section class="studio-card">
+                <div class="card-head">
+                    <h2 class="card-head-title">
+                        <span class="head-icon blue"><i class="fa-regular fa-circle-play"></i></span>
+                        <span data-i18n="yt.preview_heading">Preview &amp; Export</span>
+                    </h2>
+                    <span class="status-pill" id="rightStatusPill" data-i18n="yt.status_ready">Ready</span>
+                </div>
+
+                <div class="card-body-pad">
+                    <!-- 1. Empty State -->
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">
+                            <i class="fa-brands fa-youtube"></i>
+                        </div>
+                        <h6 data-i18n="yt.empty_title">Paste a YouTube link to start</h6>
+                    </div>
+
+                    <!-- 2. Video Preview -->
+                    <div id="previewBox" style="display:none; flex-direction:column; gap:0.85rem;">
+                        <div class="preview-media-wrap">
+                            <img id="previewThumb" src="" alt="Video thumbnail">
+                            <span class="thumb-badge res" id="previewMaxRes" style="display:none;">1080p HD</span>
+                            <span class="thumb-badge duration" id="previewDurationBadge">0:00</span>
+                        </div>
+                        <div class="video-meta-box">
+                            <h3 class="video-title" id="previewTitle">—</h3>
+                            <div class="video-submeta">
+                                <span><i class="fa-regular fa-user"></i> <span id="previewUploader">—</span></span>
+                                <span><i class="fa-regular fa-clock"></i> <span id="previewDuration">—</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Download Progress -->
+                    <div class="progress-panel" id="statusBox">
+                        <div class="spinner-ring"></div>
+                        <div>
+                            <div class="fw-bold" style="font-size:0.95rem;" data-i18n="yt.downloading_title">Downloading YouTube Video...</div>
+                            <div class="small text-muted mt-1" id="statusMessage" data-i18n="yt.downloading_sub">Fetching best video + original audio and muxing clean MP4</div>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                        <div class="progress-pct" id="progressPct">0%</div>
+                    </div>
+
+                    <!-- 4. Result Ready -->
+                    <div class="result-panel" id="resultBox">
+                        <div class="result-banner" id="resultQualityBanner">
+                            <span><i class="fa-solid fa-circle-check me-1"></i> <span data-i18n="yt.ready_badge">MP4 Ready to Save</span></span>
+                            <span id="resultResTag">1080p</span>
+                        </div>
+                        <div class="preview-media-wrap">
+                            <video id="resultVideoPlayer" controls playsinline preload="metadata"></video>
+                        </div>
+                        <div class="video-meta-box">
+                            <h3 class="video-title" id="resultTitle">—</h3>
+                        </div>
+                        <div class="action-row">
+                            <a href="#" class="btn-download-main" id="finalDownloadLink" download>
+                                <i class="fa-solid fa-download"></i>
+                                <span data-i18n="yt.save_btn">Save MP4 File</span>
+                            </a>
+                            <button type="button" class="btn-secondary-soft" onclick="resetAll()">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span data-i18n="yt.another_btn">Download Another</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Recent Session Downloads -->
+        <section class="studio-card recent-card" id="recentCard">
+            <div class="card-head">
+                <h2 class="card-head-title">
+                    <span class="head-icon blue"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                    <span data-i18n="yt.recent_heading">Recent Downloads</span>
+                </h2>
+            </div>
+            <div class="card-body-pad" style="padding-top:0.85rem; padding-bottom:0.85rem;">
+                <div class="recent-list" id="recentList"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const STANDARD_QUALITIES = [
+            { value: '2160', res: '2160p', tag: '4K', sub: 'Ultra HD' },
+            { value: '1440', res: '1440p', tag: '2K', sub: 'Quad HD' },
+            { value: '1080', res: '1080p', tag: 'FHD', sub: 'Full HD' },
+            { value: '720', res: '720p', tag: 'HD', sub: 'HD Ready' },
+            { value: '480', res: '480p', tag: 'SD', sub: 'Standard' },
+            { value: '360', res: '360p', tag: 'LOW', sub: 'Compact' },
+            { value: '0', res: 'Best', tag: 'AUTO', sub: 'Highest' }
+        ];
+
+        let selectedQuality = '1080';
+        let availableHeights = null;
+        let currentInfo = null;
+        let pollTimer = null;
+        const recentDownloads = [];
+
+        function t(key, fallback) {
+            if (window.AppI18n && typeof window.AppI18n.t === 'function') {
+                const v = window.AppI18n.t(key);
+                if (v && v !== key) return v;
+            }
+            return fallback;
+        }
+
+        function setStep(stepNum) {
+            const p1 = document.getElementById('step1Pill');
+            const p2 = document.getElementById('step2Pill');
+            const p3 = document.getElementById('step3Pill');
+            [p1, p2, p3].forEach((p, idx) => {
+                p.classList.remove('active', 'done');
+                const n = idx + 1;
+                if (n < stepNum) p.classList.add('done');
+                else if (n === stepNum) p.classList.add('active');
+            });
+        }
+
+        function setRightStatus(mode, text) {
+            const pill = document.getElementById('rightStatusPill');
+            pill.className = 'status-pill' + (mode ? ' ' + mode : '');
+            pill.textContent = text;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('infoError');
+            el.textContent = msg;
+            el.classList.add('show');
+        }
+
+        function clearError() {
+            const el = document.getElementById('infoError');
+            el.textContent = '';
+            el.classList.remove('show');
+        }
+
+        function formatDuration(seconds) {
+            if (!seconds || isNaN(seconds)) return '—';
+            const total = Math.round(Number(seconds));
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function renderQualityGrid() {
+            const grid = document.getElementById('qualityGrid');
+            const maxH = currentInfo ? (currentInfo.max_height || 0) : 0;
+
+            grid.innerHTML = STANDARD_QUALITIES.map(q => {
+                const numH = Number(q.value);
+                let disabled = false;
+                if (availableHeights && numH > 0) {
+                    disabled = !availableHeights.includes(numH) && (maxH > 0 && numH > maxH);
+                }
+                const isSel = selectedQuality === q.value;
+                return `
+                    <button type="button"
+                        class="q-option ${isSel ? 'selected' : ''}"
+                        data-q="${q.value}"
+                        ${disabled ? 'disabled' : ''}
+                        onclick="selectQuality('${q.value}')">
+                        <div class="q-top">
+                            <span class="q-res">${q.res}</span>
+                            <span class="q-tag">${q.tag}</span>
+                        </div>
+                        <span class="q-sub">${q.sub}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const chosen = STANDARD_QUALITIES.find(x => x.value === selectedQuality);
+            document.getElementById('selectedQualityLabel').textContent = chosen ? `${chosen.res} ${chosen.sub}` : selectedQuality;
+        }
+
+        function selectQuality(val) {
+            selectedQuality = String(val);
+            renderQualityGrid();
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text && text.trim()) {
+                    document.getElementById('youtubeUrl').value = text.trim();
+                    clearError();
+                    fetchInfo();
+                }
+            } catch (_) {
+                document.getElementById('youtubeUrl').focus();
+            }
+        }
+
+        function showRightPanel(view) {
+            document.getElementById('emptyState').style.display = view === 'empty' ? 'flex' : 'none';
+            document.getElementById('previewBox').style.display = view === 'preview' ? 'flex' : 'none';
+            document.getElementById('statusBox').classList.toggle('show', view === 'progress');
+            document.getElementById('resultBox').classList.toggle('show', view === 'result');
+        }
+
+        async function fetchInfo() {
+            clearError();
+            const url = document.getElementById('youtubeUrl').value.trim();
+            if (!url) {
+                showError(t('yt.err_no_url', 'Please enter a valid YouTube URL first.'));
+                return;
+            }
+
+            const btn = document.getElementById('fetchBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            setRightStatus('running', t('yt.status_fetching', 'Checking...'));
+
+            try {
+                const res = await fetch('/api/youtube/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    showError(data.error || 'Could not fetch video info');
+                    setRightStatus('', t('yt.status_ready', 'Ready'));
+                    return;
+                }
+
+                currentInfo = data;
+                availableHeights = Array.isArray(data.available_heights) && data.available_heights.length ? data.available_heights : null;
+
+                // Auto-select best matching quality (prefer 1080p if available, else highest available)
+                const maxH = data.max_height || 1080;
+                if (availableHeights) {
+                    if (availableHeights.includes(1080)) {
+                        selectedQuality = '1080';
+                    } else {
+                        const match = STANDARD_QUALITIES.find(q => Number(q.value) > 0 && availableHeights.includes(Number(q.value)));
+                        selectedQuality = match ? match.value : '0';
+                    }
+                } else {
+                    selectedQuality = maxH >= 1080 ? '1080' : String(maxH);
+                }
+                renderQualityGrid();
+
+                const note = document.getElementById('qualityNote');
+                note.classList.remove('warn', 'show');
+                if (maxH >= 1080) {
+                    note.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Supports crisp HD up to <strong>${maxH}p</strong></span>`;
+                    note.classList.add('show');
+                } else if (maxH > 0) {
+                    note.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Highest resolution on YouTube for this video is <strong>${maxH}p</strong></span>`;
+                    note.classList.add('warn', 'show');
+                }
+
+                document.getElementById('previewThumb').src = data.thumbnail || '';
+                document.getElementById('previewTitle').textContent = data.title || 'YouTube Video';
+                document.getElementById('previewUploader').textContent = data.uploader || 'YouTube';
+                const durStr = formatDuration(data.duration);
+                document.getElementById('previewDuration').textContent = durStr;
+                document.getElementById('previewDurationBadge').textContent = durStr;
+
+                const maxBadge = document.getElementById('previewMaxRes');
+                if (maxH > 0) {
+                    maxBadge.textContent = maxH >= 2160 ? '4K UHD' : `${maxH}p HD`;
+                    maxBadge.style.display = 'inline-block';
+                } else {
+                    maxBadge.style.display = 'none';
+                }
+
+                showRightPanel('preview');
+                setStep(2);
+                setRightStatus('', t('yt.status_ready', 'Ready'));
+            } catch (e) {
+                showError('Error: ' + e.message);
+                setRightStatus('', t('yt.status_ready', 'Ready'));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function startDownload() {
+            clearError();
+            const url = document.getElementById('youtubeUrl').value.trim();
+            if (!url) {
+                showError(t('yt.err_no_url', 'Please enter a valid YouTube URL first.'));
+                return;
+            }
+
+            const dlBtn = document.getElementById('downloadBtn');
+            dlBtn.disabled = true;
+            setStep(3);
+            setRightStatus('running', t('yt.status_downloading', 'Downloading...'));
+            document.getElementById('progressBar').style.inlineSize = '4%';
+            document.getElementById('progressPct').textContent = '4%';
+            document.getElementById('statusMessage').textContent = t('yt.downloading_sub', 'Fetching best video + original audio and muxing clean MP4');
+            showRightPanel('progress');
+
+            try {
+                const res = await fetch('/api/youtube/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, quality: selectedQuality })
+                });
+                const data = await res.json();
+
+                if (!data.task_id) {
+                    showError(data.error || 'Failed to start download');
+                    dlBtn.disabled = false;
+                    showRightPanel(currentInfo ? 'preview' : 'empty');
+                    setRightStatus('', t('yt.status_ready', 'Ready'));
+                    return;
+                }
+
+                pollStatus(data.task_id);
+            } catch (e) {
+                showError('Error: ' + e.message);
+                dlBtn.disabled = false;
+                showRightPanel(currentInfo ? 'preview' : 'empty');
+                setRightStatus('', t('yt.status_ready', 'Ready'));
+            }
+        }
+
+        function pollStatus(taskId) {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/youtube/status/${taskId}`);
+                    const data = await res.json();
+                    const pct = Math.max(0, Math.min(100, Number(data.progress || 0)));
+                    document.getElementById('progressBar').style.inlineSize = pct + '%';
+                    document.getElementById('progressPct').textContent = pct + '%';
+                    if (data.message) {
+                        document.getElementById('statusMessage').textContent = data.message;
+                    }
+
+                    if (data.status === 'done') {
+                        clearInterval(pollTimer);
+                        await showResult(taskId);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollTimer);
+                        document.getElementById('downloadBtn').disabled = false;
+                        showRightPanel(currentInfo ? 'preview' : 'empty');
+                        setRightStatus('', t('yt.status_ready', 'Ready'));
+                        showError(data.message || data.error || 'Download failed');
+                    }
+                } catch (e) {
+                    clearInterval(pollTimer);
+                    document.getElementById('downloadBtn').disabled = false;
+                    showRightPanel(currentInfo ? 'preview' : 'empty');
+                    showError('Error checking status: ' + e.message);
+                }
+            }, 1200);
+        }
+
+        async function showResult(taskId) {
+            const dlBtn = document.getElementById('downloadBtn');
+            dlBtn.disabled = false;
+
+            const res = await fetch(`/api/youtube/result/${taskId}`);
+            const data = await res.json();
+            if (!data.success) {
+                showError(data.error || 'Result not ready');
+                showRightPanel(currentInfo ? 'preview' : 'empty');
+                return;
+            }
+
+            const resLabel = data.resolution_str || ((data.actual_height || 1080) + 'p');
+            const banner = document.getElementById('resultQualityBanner');
+            banner.classList.toggle('warn', Boolean(data.downscaled_from_request));
+            document.getElementById('resultResTag').textContent = resLabel;
+            document.getElementById('resultTitle').textContent = data.title || (currentInfo && currentInfo.title) || 'YouTube Video';
+
+            const link = document.getElementById('finalDownloadLink');
+            link.href = data.video_url;
+
+            const player = document.getElementById('resultVideoPlayer');
+            player.src = data.video_url;
+            player.load();
+
+            showRightPanel('result');
+            setStep(4);
+            setRightStatus('done', t('yt.status_done', 'Completed'));
+
+            recentDownloads.unshift({
+                title: data.title || (currentInfo && currentInfo.title) || 'YouTube Video',
+                thumb: (currentInfo && currentInfo.thumbnail) || '',
+                res: resLabel,
+                url: data.video_url
+            });
+            renderRecent();
+
+            if (typeof addActivity === 'function') {
+                addActivity('Youtube', `Downloaded: ${data.title || 'YouTube video'}`);
+            }
+        }
+
+        function renderRecent() {
+            const card = document.getElementById('recentCard');
+            const list = document.getElementById('recentList');
+            if (!recentDownloads.length) {
+                card.classList.remove('show');
+                return;
+            }
+            card.classList.add('show');
+            list.innerHTML = recentDownloads.slice(0, 5).map(item => `
+                <div class="recent-item">
+                    <div class="recent-left">
+                        ${item.thumb ? `<img class="recent-thumb" src="${item.thumb}" alt="">` : `<div class="recent-thumb d-grid place-items-center text-white"><i class="fa-brands fa-youtube"></i></div>`}
+                        <div style="min-width:0;">
+                            <div class="recent-title">${escapeHtml(item.title)}</div>
+                            <div class="recent-sub">${escapeHtml(item.res)} • MP4</div>
+                        </div>
+                    </div>
+                    <a href="${item.url}" download class="btn-chip" style="text-decoration:none; color:#DC2626; border-color:#FECACA; background:#FEF2F2;">
+                        <i class="fa-solid fa-download"></i> MP4
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function resetAll() {
+            if (pollTimer) clearInterval(pollTimer);
+            document.getElementById('youtubeUrl').value = '';
+            const player = document.getElementById('resultVideoPlayer');
+            player.pause();
+            player.removeAttribute('src');
+            player.load();
+            currentInfo = null;
+            availableHeights = null;
+            selectedQuality = '1080';
+            document.getElementById('qualityNote').classList.remove('show', 'warn');
+            document.getElementById('downloadBtn').disabled = false;
+            renderQualityGrid();
+            clearError();
+            setStep(1);
+            setRightStatus('', t('yt.status_ready', 'Ready'));
+            showRightPanel('empty');
+        }
+
+        // Enter key triggers fetchInfo
+        document.getElementById('youtubeUrl').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fetchInfo();
+            }
+        });
+
+        // Initial render
+        renderQualityGrid();
+    </script>
+    <script src="/static/js/i18n.js"></script>
+</body>
+
+</html>

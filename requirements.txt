@@ -1,0 +1,13 @@
+# AI Video Pro - Lightweight Portable Dependencies (macOS / Windows / Linux)
+flask>=3.0.0
+flask-cors>=4.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+google-genai>=1.0.0
+edge-tts>=7.0.0
+yt-dlp>=2026.1.1
+pydub>=0.25.1
+imageio-ffmpeg>=0.6.0
+faster-whisper>=1.1.0
+SpeechRecognition>=3.10.0
+deep-translator>=1.11.4

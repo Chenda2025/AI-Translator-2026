@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Pro - Master Prompt & 10s Extend Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-soft: #EEF2FF;
+            --rose: #EC4899;
+            --rose-soft: #FCE7F3;
+            --canvas: #F1F5F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --border: #E2E8F0;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Kantumruy Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--canvas);
+            color: var(--text);
+            min-block-size: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .studio-page {
+            max-inline-size: 1320px;
+            margin-inline: auto;
+            padding: 1.25rem 1.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Standalone-only Header (auto-hidden when embedded in Dashboard) */
+        .standalone-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        body.is-embedded .standalone-header {
+            display: none;
+        }
+
+        /* Compact Workflow Strip */
+        .studio-strip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.7rem 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .strip-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-inline-size: 0;
+        }
+
+        .studio-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: linear-gradient(135deg, #4F46E5, #EC4899);
+            color: #FFFFFF;
+            padding: 0.34rem 0.75rem;
+            border-radius: 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .strip-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stepper-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .step-pill .step-num {
+            inline-size: 18px;
+            block-size: 18px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .step-pill.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .step-pill.active .step-num {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .step-pill.done {
+            background: #ECFDF5;
+            color: #059669;
+            border-color: #A7F3D0;
+        }
+
+        .step-pill.done .step-num {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        /* Smart 2-Column Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+            gap: 1.15rem;
+            align-items: start;
+        }
+
+        .studio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-block-end: 1rem;
+        }
+
+        .card-section-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-section-icon {
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 9px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* Segmented Source Tabs */
+        .source-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.35rem;
+            padding: 0.3rem;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-block-end: 1rem;
+        }
+
+        .source-nav .nav-item {
+            display: flex;
+        }
+
+        .source-nav .nav-link {
+            inline-size: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            border-radius: 9px;
+            padding: 0.54rem 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            background: transparent;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+            white-space: nowrap;
+        }
+
+        .source-nav .nav-link:hover {
+            color: var(--text);
+        }
+
+        .source-nav .nav-link.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Inputs & Selects */
+        .field-label {
+            display: block;
+            font-size: 0.775rem;
+            font-weight: 600;
+            color: #475569;
+            margin-block-end: 0.35rem;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            padding: 0.58rem 0.85rem;
+            border: 1.5px solid var(--border);
+            font-size: 0.84rem;
+            color: var(--text);
+            background-color: var(--surface-subtle);
+            transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form-select {
+            padding-inline-end: 2rem;
+            font-weight: 500;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
+
+        .link-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .link-row .form-control {
+            flex: 1 1 auto;
+        }
+
+        .btn-check-link {
+            border: none;
+            border-radius: 10px;
+            padding: 0.58rem 1rem;
+            background: #0F172A;
+            color: #FFFFFF;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-check-link:hover {
+            background: #1E293B;
+        }
+
+        .btn-check-link:disabled {
+            opacity: 0.65;
+        }
+
+        .video-meta-preview {
+            display: flex;
+            gap: 0.85rem;
+            align-items: center;
+            background: #F0FDF4;
+            border-radius: 12px;
+            padding: 0.75rem;
+            border: 1px solid #86EFAC;
+        }
+
+        .video-meta-preview img {
+            inline-size: 112px;
+            block-size: 66px;
+            border-radius: 9px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 1.8rem 1.25rem;
+            text-align: center;
+            background: var(--surface-subtle);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-block-size: 196px;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .drop-icon-circle {
+            inline-size: 50px;
+            block-size: 50px;
+            border-radius: 14px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+            margin-block-end: 0.75rem;
+        }
+
+        .format-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-block-start: 0.65rem;
+        }
+
+        .format-chip {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--surface);
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        /* Starter Topic Chips */
+        .starter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-block-start: 0.6rem;
+        }
+
+        .starter-chip {
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: #475569;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .starter-chip:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* Config 2x2 Grid */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem 1rem;
+        }
+
+        .config-full {
+            grid-column: 1 / -1;
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-block-end: 0.35rem;
+        }
+
+        .field-label-row .field-label {
+            margin-block-end: 0;
+        }
+
+        .optional-tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #94A3B8;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        /* Segmented Duration Control */
+        .duration-segment {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 3px;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            border: 1.5px solid var(--border);
+            min-block-size: 40px;
+        }
+
+        .duration-btn {
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.32rem 0.4rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .duration-btn:hover {
+            color: var(--text);
+        }
+
+        .duration-btn.is-active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.28);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            font-weight: 700;
+        }
+
+        .duration-rec {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .model-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .model-pill-dot {
+            inline-size: 6px;
+            block-size: 6px;
+            border-radius: 50%;
+            background: #22C55E;
+        }
+
+        .config-footer {
+            margin-block-start: 1.1rem;
+            padding-block-start: 1rem;
+            border-block-start: 1px solid #F1F5F9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .config-live-summary {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .config-live-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            color: #334155;
+        }
+
+        .config-footer .btn-grad-primary {
+            inline-size: auto;
+            min-inline-size: 148px;
+            padding: 0.64rem 1.4rem;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(79, 70, 229, 0.26);
+            font-size: 0.875rem;
+            letter-spacing: 0.01em;
+        }
+
+        .config-footer .btn-grad-primary:hover {
+            background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px rgba(79, 70, 229, 0.34);
+            transform: translateY(-1px);
+        }
+
+        /* Primary Generate CTA */
+        .btn-grad-primary {
+            inline-size: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            border: none;
+            border-radius: 12px;
+            padding: 0.8rem 1.25rem;
+            background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 60%, #EC4899 100%);
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .btn-grad-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.38);
+            color: #FFFFFF;
+        }
+
+        .btn-grad-primary:disabled {
+            opacity: 0.65;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Processing Box */
+        #statusBox,
+        #resultBox {
+            display: none;
+        }
+
+        .status-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 1.65rem;
+            box-shadow: var(--shadow-md);
+            inline-size: 100%;
+            max-inline-size: 680px;
+            margin: 1.5rem auto;
+            text-align: start;
+        }
+
+        .status-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-block-end: 1.25rem;
+        }
+
+        .status-head-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            min-inline-size: 0;
+        }
+
+        .status-emblem {
+            position: relative;
+            inline-size: 46px;
+            block-size: 46px;
+            border-radius: 13px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .status-emblem::after {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            border-block-start-color: var(--primary);
+            border-inline-end-color: #8B5CF6;
+            animation: statusSpin 1.1s linear infinite;
+        }
+
+        @keyframes statusSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .status-sub {
+            margin: 0.15rem 0 0;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .status-timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.7rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+            flex-shrink: 0;
+        }
+
+        .status-progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-block-end: 0.45rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .status-percent {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-track {
+            inline-size: 100%;
+            block-size: 10px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+            margin-block-end: 1rem;
+        }
+
+        .status-fill {
+            block-size: 100%;
+            inline-size: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 55%, #EC4899 100%);
+            transition: inline-size 0.35s ease;
+        }
+
+        .status-live-banner {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 11px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #334155;
+            margin-block-end: 1.1rem;
+        }
+
+        .status-live-banner.is-warn {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+        }
+
+        .status-pulse-dot {
+            inline-size: 8px;
+            block-size: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            flex-shrink: 0;
+            animation: statusPulse 1.4s ease-in-out infinite;
+        }
+
+        .status-live-banner.is-warn .status-pulse-dot {
+            background: #F59E0B;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+
+        .status-stages {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-block-end: 1.1rem;
+        }
+
+        .status-stage {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .status-stage.is-active {
+            background: var(--primary-soft);
+            border-color: rgba(99, 102, 241, 0.35);
+            color: var(--primary);
+        }
+
+        .status-stage.is-done {
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+            color: #059669;
+        }
+
+        .status-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-block-start: 0.85rem;
+            border-block-start: 1px solid #F1F5F9;
+        }
+
+        .status-foot-note {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .btn-cancel-gen {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            padding: 0.42rem 0.9rem;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .btn-cancel-gen:hover {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #DC2626;
+        }
+
+        @media (max-width: 600px) {
+            .status-stages {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Result Studio */
+        .result-header {
+            background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.15rem 1.25rem;
+            margin-block-end: 1.15rem;
+        }
+
+        .result-header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .result-meta-col {
+            flex: 1 1 420px;
+            min-inline-size: 0;
+        }
+
+        .result-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-block-end: 0.55rem;
+        }
+
+        .result-ready-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .result-scene-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .result-genre-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+            font-size: 0.72rem;
+            font-weight: 600;
+            max-inline-size: 100%;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .result-title {
+            margin: 0 0 0.35rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            line-height: 1.35;
+            color: var(--text);
+        }
+
+        .result-logline {
+            margin: 0;
+            font-size: 0.855rem;
+            line-height: 1.55;
+            color: #475569;
+            max-inline-size: 82ch;
+        }
+
+        .result-primary-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .result-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-block-start: 0.95rem;
+            padding-block-start: 0.85rem;
+            border-block-start: 1px solid #E2E8F0;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .toolbar-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #94A3B8;
+            margin-inline-end: 0.2rem;
+        }
+
+        .action-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.44rem 0.85rem;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #334155;
+            font-size: 0.79rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+        }
+
+        .action-pill-btn:hover {
+            background: var(--primary-soft);
+            border-color: rgba(99, 102, 241, 0.35);
+            color: var(--primary);
+        }
+
+        .action-pill-btn.accent {
+            background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+            border-color: transparent;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+        }
+
+        .action-pill-btn.accent:hover {
+            background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        /* Master Anchor Card */
+        .master-anchor-box {
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            border-radius: 14px;
+            padding: 1.15rem 1.3rem;
+            color: #E2E8F0;
+            margin-block-end: 1.15rem;
+        }
+
+        .master-anchor-box h5 {
+            color: #FCD34D;
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .master-code {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            color: #F8FAFC;
+        }
+
+        /* Result Tabs */
+        .result-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0.3rem;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-block-end: 1rem;
+        }
+
+        .result-tabs .nav-link {
+            border-radius: 9px;
+            padding: 0.5rem 0.95rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .result-tabs .nav-link.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-color: var(--border);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Scene Cards */
+        .scene-card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 1.1rem 1.2rem;
+            margin-block-end: 0.9rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .scene-card:hover {
+            border-color: #A5B4FC;
+            box-shadow: var(--shadow-md);
+        }
+
+        .extend-chain-badge {
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-pill {
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-purple { background: #EDE9FE; color: #6D28D9; }
+        .badge-pink { background: #FCE7F3; color: #BE185D; }
+        .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+        .badge-amber { background: #FEF3C7; color: #B45309; }
+
+        .prompt-box {
+            background: #0F172A;
+            color: #E2E8F0;
+            border-radius: 11px;
+            padding: 0.85rem 1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.79rem;
+            line-height: 1.55;
+            position: relative;
+            margin-block-start: 0.65rem;
+            border: 1px solid #1E293B;
+        }
+
+        .prompt-box.extend-prompt-box {
+            background: #17122B;
+            border-color: rgba(236, 72, 153, 0.45);
+        }
+
+        .btn-copy-prompt {
+            position: absolute;
+            inset-block-start: 8px;
+            inset-inline-end: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #F8FAFC;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-copy-prompt:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .continuity-notice {
+            background: #FFFBEB;
+            border-inline-start: 3px solid #F59E0B;
+            padding: 0.55rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #92400E;
+            margin-block-start: 0.65rem;
+            font-weight: 500;
+        }
+
+        .scene-audio-box {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+            margin-block-start: 0.65rem;
+        }
+
+        /* Toast Notification */
+        .studio-toast {
+            position: fixed;
+            inset-block-end: 1.25rem;
+            inset-inline-end: 1.25rem;
+            z-index: 9999;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .studio-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .studio-page {
+                padding: 0.9rem;
+            }
+
+            .source-nav,
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        if (window.self !== window.top) {
+            document.body.classList.add('is-embedded');
+        }
+    </script>
+
+    <div class="studio-page">
+
+        <!-- Standalone Header (auto-hidden when opened inside Dashboard) -->
+        <header class="standalone-header">
+            <div>
+                <a href="/" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center gap-1 mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> ផ្ទាំងដើម (Dashboard)
+                </a>
+                <h1 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span class="studio-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Story Studio</span>
+                    <span>Master Prompt &amp; 10s Video Extend</span>
+                </h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/subtitle" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-closed-captioning me-1"></i> Voice Subtitle
+                </a>
+                <a href="/dub" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                    <i class="fa-solid fa-microphone me-1"></i> Video Dubber
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="openSettingsModal()">
+                    <i class="fa-solid fa-gear me-1"></i> Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Workflow Strip -->
+        <div class="studio-strip">
+            <div class="strip-brand">
+                <span class="studio-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Master Prompt &amp; 10s Extend</span>
+            </div>
+            <div class="stepper-pills" aria-label="Workflow steps">
+                <span class="step-pill active" id="stepPill1"><span class="step-num">1</span> <span data-i18n="story.step1">Source</span></span>
+                <span class="step-pill" id="stepPill2"><span class="step-num">2</span> <span data-i18n="story.step2">Generate</span></span>
+                <span class="step-pill" id="stepPill3"><span class="step-num">3</span> <span data-i18n="story.step3">Scenes &amp; Voice</span></span>
+            </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="generalError" class="alert alert-danger rounded-3 mb-0 py-2 px-3 small fw-semibold" style="display:none;" role="alert"></div>
+
+        <!-- Smart 2-Column Input & Config Panel -->
+        <div id="inputPanel">
+            <div class="workspace-grid">
+
+                <!-- Left Card: Source Selection -->
+                <section class="studio-card" aria-labelledby="sourceTitle">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="sourceTitle">
+                            <span class="card-section-icon"><i class="fa-solid fa-arrow-up-from-bracket"></i></span>
+                            <span data-i18n="story.step1_heading">Video Source</span>
+                        </h2>
+                        <span class="badge bg-light text-secondary border fw-semibold" id="sourceStatusBadge">3 Sources</span>
+                    </div>
+
+                    <!-- Segmented Source Tabs -->
+                    <ul class="nav source-nav" id="sourceTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-link-btn" data-bs-toggle="tab" data-bs-target="#tab-link" type="button" role="tab">
+                                <i class="fa-brands fa-youtube text-danger"></i> Link
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-file-btn" data-bs-toggle="tab" data-bs-target="#tab-file" type="button" role="tab">
+                                <i class="fa-solid fa-file-video text-primary"></i> Upload Video
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-text-btn" data-bs-toggle="tab" data-bs-target="#tab-text" type="button" role="tab">
+                                <i class="fa-solid fa-pen-nib text-success"></i> Story Topic
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Tab 1: YouTube / TikTok Link -->
+                        <div class="tab-pane fade show active" id="tab-link" role="tabpanel">
+                            <label for="videoUrlInput" class="field-label" data-i18n="story.link_label">តំណភ្ជាប់ YouTube (Shorts / Videos) ឬ TikTok URL</label>
+                            <div class="link-row">
+                                <input type="url" class="form-control" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=... ឬ TikTok URL" onkeydown="if(event.key==='Enter'){event.preventDefault();checkMediaLink();}" oninput="autoCheckLink()" onpaste="setTimeout(autoCheckLink, 100)">
+                                <button type="button" class="btn-check-link" onclick="checkMediaLink()" id="checkLinkBtn">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i> <span data-i18n="sub.check_btn">ពិនិត្យ</span>
+                                </button>
+                            </div>
+
+                            <div id="mediaPreviewBox" class="mt-3" style="display:none;">
+                                <div class="video-meta-preview">
+                                    <img id="mediaThumb" src="" alt="Video thumbnail">
+                                    <div class="flex-grow-1" style="min-width: 0;">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge bg-success" style="font-size: 10.5px;"><i class="fa-solid fa-circle-check me-1"></i> Ready</span>
+                                            <span class="badge badge-pill badge-pink" id="mediaPlatform">YOUTUBE</span>
+                                            <span class="badge badge-pill badge-purple" id="mediaDuration">—</span>
+                                        </div>
+                                        <h6 id="mediaTitle" class="fw-bold mb-0 text-dark small text-truncate">—</h6>
+                                        <div class="text-muted" style="font-size: 11.5px;" id="mediaUploader">—</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Video File Upload -->
+                        <div class="tab-pane fade" id="tab-file" role="tabpanel">
+                            <div class="drop-zone" onclick="document.getElementById('videoFileInput').click()" id="dropZone">
+                                <div class="drop-icon-circle">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <h6 class="fw-bold small mb-1 text-dark" data-i18n="story.drop_title">ចុចទីនេះ ឬអូសទម្លាក់វីដេអូ (Drag &amp; Drop)</h6>
+                                <p class="text-muted mb-0" style="font-size: 0.77rem;" data-i18n="story.drop_sub">ជ្រើសរើសឯកសារវីដេអូពីកុំព្យូទ័ររបស់អ្នក</p>
+                                <div class="format-chips">
+                                    <span class="format-chip">MP4</span>
+                                    <span class="format-chip">MOV</span>
+                                    <span class="format-chip">MKV</span>
+                                    <span class="format-chip">WebM</span>
+                                </div>
+                                <input type="file" id="videoFileInput" accept="video/*" style="display:none;" onchange="handleFileSelected(this)">
+                            </div>
+                            <div id="fileSelectedBox" class="mt-3 p-2 px-3 rounded-3 align-items-center justify-content-between" style="display:none; background: #F0FDF4; border: 1px solid #86EFAC;">
+                                <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                                    <i class="fa-solid fa-circle-check text-success"></i>
+                                    <span id="fileSelectedName" class="fw-semibold small text-truncate">video.mp4</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" onclick="clearSelectedVideoFile()">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Direct Story Topic -->
+                        <div class="tab-pane fade" id="tab-text" role="tabpanel">
+                            <label for="storyTextInput" class="field-label" data-i18n="story.topic_label">បញ្ចូលគំនិតសាច់រឿង គ្រោងរឿង ឬអត្ថបទដើម</label>
+                            <textarea class="form-control" id="storyTextInput" rows="6" data-i18n-placeholder="story.topic_placeholder" placeholder="ឧទាហរណ៍៖ រឿងឯកសារជីវិតសត្វព្រៃអាហ្វ្រិក ការតស៊ូរស់នៅរបស់សត្វក្របីព្រៃ និងសត្វតោ..."></textarea>
+                            <div class="starter-chips">
+                                <button type="button" class="starter-chip" onclick="fillStarterTopic('រឿងឯកសារជីវិតសត្វព្រៃអាហ្វ្រិក ការតស៊ូរស់នៅរបស់សត្វតោ និងសត្វក្របីព្រៃក្នុងរដូវប្រាំង')">🦁 Wildlife Documentary</button>
+                                <button type="button" class="starter-chip" onclick="fillStarterTopic('រឿងអាថ៌កំបាំងអំពីអ្នករុករកម្នាក់ដែលរកឃើញទីក្រុងបុរាណលិចក្រោមសមុទ្រ')">🏛️ Lost City Mystery</button>
+                                <button type="button" class="starter-chip" onclick="fillStarterTopic('រឿងអនាគតឆ្នាំ 2099 មនុស្សយន្ត AI មួយក្បាលរៀនយល់អំពីមនោសញ្ចេតនាមនុស្ស')">🤖 Sci-Fi 2099</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Card: Configuration & Generate -->
+                <section class="studio-card" aria-labelledby="configTitle">
+                    <div class="card-section-head">
+                        <h2 class="card-section-title" id="configTitle">
+                            <span class="card-section-icon"><i class="fa-solid fa-sliders"></i></span>
+                            <span data-i18n="story.step2_heading">Prompt Settings</span>
+                        </h2>
+                        <span class="model-pill">
+                            <span class="model-pill-dot" aria-hidden="true"></span>
+                            <span id="activeModelPill">Gemini AI</span>
+                        </span>
+                    </div>
+
+                    <div class="config-grid">
+                        <div>
+                            <span class="field-label" data-i18n="story.duration_label">Duration</span>
+                            <input type="hidden" id="sceneDuration" value="10.0">
+                            <div class="duration-segment" role="group" aria-label="Scene duration">
+                                <button type="button" class="duration-btn" data-duration="5.0" aria-pressed="false" onclick="selectSceneDuration('5.0')">5s</button>
+                                <button type="button" class="duration-btn is-active" data-duration="10.0" aria-pressed="true" onclick="selectSceneDuration('10.0')">10s <span class="duration-rec">Pro</span></button>
+                                <button type="button" class="duration-btn" data-duration="15.0" aria-pressed="false" onclick="selectSceneDuration('15.0')">15s</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="storyMode" class="field-label" data-i18n="story.mode_label">Format</label>
+                            <select class="form-select" id="storyMode" onchange="updateSmartSummary()">
+                                <option value="master_extend_10s" selected data-i18n="story.mode.extend">10s Extend Chain</option>
+                                <option value="visual_prompts" data-i18n="story.mode.visual">Scene Prompts + Full Story</option>
+                                <option value="viral_shorts" data-i18n="story.mode.shorts">Viral Shorts (60s)</option>
+                                <option value="novel_script" data-i18n="story.mode.novel">Novel Chapters &amp; Plot</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="storyTone" class="field-label" data-i18n="story.tone_label">Style</label>
+                            <select class="form-select" id="storyTone" onchange="updateSmartSummary()">
+                                <option value="cinematic" selected data-i18n="story.tone.cinematic">Cinematic &amp; Epic</option>
+                                <option value="mystery" data-i18n="story.tone.mystery">Mystery &amp; Thriller</option>
+                                <option value="action" data-i18n="story.tone.action">Action &amp; High-Energy</option>
+                                <option value="emotional" data-i18n="story.tone.emotional">Emotional</option>
+                                <option value="humor" data-i18n="story.tone.humor">Humorous &amp; Viral</option>
+                                <option value="fantasy" data-i18n="story.tone.fantasy">Fantasy &amp; Sci-Fi</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="targetAi" class="field-label" data-i18n="story.target_label">AI Model</label>
+                            <select class="form-select" id="targetAi" onchange="updateSmartSummary()">
+                                <option value="flow" selected data-i18n="story.target.flow">Flow AI / FLUX.1</option>
+                                <option value="all" data-i18n="story.target.all">All Models (Flow · Runway · Kling)</option>
+                                <option value="runway" data-i18n="story.target.runway">Runway Gen-3 Alpha</option>
+                                <option value="kling" data-i18n="story.target.kling">Kling AI 1.5 / 2.0</option>
+                                <option value="luma" data-i18n="story.target.luma">Luma / Hailuo MiniMax</option>
+                                <option value="sora" data-i18n="story.target.sora">OpenAI Sora / Pika 2.0</option>
+                                <option value="midjourney" data-i18n="story.target.midjourney">Midjourney v6.1</option>
+                            </select>
+                        </div>
+
+                        <div class="config-full">
+                            <div class="field-label-row">
+                                <label for="customNotes" class="field-label" data-i18n="story.notes_label">Notes</label>
+                                <span class="optional-tag" data-i18n="story.optional_tag">Optional</span>
+                            </div>
+                            <input type="text" class="form-control" id="customNotes" data-i18n-placeholder="story.notes_placeholder" placeholder="Add story length, pacing, or ending notes...">
+                        </div>
+                    </div>
+
+                    <div class="config-footer">
+                        <div class="config-live-summary" aria-label="Selected settings">
+                            <span class="config-live-chip"><i class="fa-regular fa-clock text-primary"></i> <span id="sumDuration">10s</span></span>
+                            <span class="config-live-chip"><i class="fa-solid fa-wand-magic-sparkles text-primary"></i> <span id="sumTarget">Flow AI</span></span>
+                            <span class="config-live-chip"><i class="fa-solid fa-film text-warning"></i> <span id="sumTone">Cinematic</span></span>
+                        </div>
+
+                        <button type="button" class="btn-grad-primary" onclick="startStoryGeneration()" id="generateBtn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span data-i18n="story.generate_btn">Generate</span>
+                            <i class="fa-solid fa-arrow-right" style="font-size: 0.78rem; opacity: 0.85;"></i>
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- Step 3: Progress Panel -->
+        <section class="status-card" id="statusBox" aria-live="polite">
+            <div class="status-head">
+                <div class="status-head-left">
+                    <div class="status-emblem" aria-hidden="true">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <h4 class="status-title" id="statusTitle" data-i18n="story.processing_title">Generating Prompts...</h4>
+                        <p class="status-sub" data-i18n="story.processing_hint">Building Master Prompt &amp; 10s Extend Chain</p>
+                    </div>
+                </div>
+                <span class="status-timer-pill" id="statusElapsed">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    <span id="statusTimerText">00:00</span>
+                </span>
+            </div>
+
+            <div class="status-progress-meta">
+                <span data-i18n="story.progress_label">Progress</span>
+                <span class="status-percent" id="progressPercent">0%</span>
+            </div>
+            <div class="status-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+                <div class="status-fill" id="progressBar"></div>
+            </div>
+
+            <div class="status-live-banner" id="statusBanner">
+                <span class="status-pulse-dot" aria-hidden="true"></span>
+                <span id="statusMessage" data-i18n="story.processing_sub">Preparing AI pipeline...</span>
+            </div>
+
+            <div class="status-stages" aria-label="Generation stages">
+                <div class="status-stage is-active" id="genStage1">
+                    <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
+                    <span data-i18n="story.stage1">Analyze Source</span>
+                </div>
+                <div class="status-stage" id="genStage2">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <span data-i18n="story.stage2">Write Prompts</span>
+                </div>
+                <div class="status-stage" id="genStage3">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span data-i18n="story.stage3">Finalize</span>
+                </div>
+            </div>
+
+            <div class="status-foot">
+                <span class="status-foot-note" data-i18n="story.auto_retry_note">Auto-retries automatically if Gemini is busy</span>
+                <button type="button" class="btn-cancel-gen" onclick="cancelGeneration()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span data-i18n="settings.cancel">Cancel</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 4: Result Studio Panel -->
+        <section class="studio-card" id="resultBox">
+            <div class="result-header">
+                <div class="result-header-top">
+                    <div class="result-meta-col">
+                        <div class="result-badges-row">
+                            <span class="result-ready-badge">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                <span data-i18n="story.res_ready">Ready</span>
+                            </span>
+                            <span class="result-scene-badge">
+                                <i class="fa-solid fa-film" aria-hidden="true"></i>
+                                <span id="resSceneStat">0</span>
+                                <span data-i18n="story.res_scenes">Scenes</span>
+                            </span>
+                            <span class="result-genre-badge" id="resGenre">Fantasy</span>
+                        </div>
+                        <h2 class="result-title" id="resTitle">ចំណងជើងសាច់រឿង</h2>
+                        <p class="result-logline" id="resLogline">សេចក្តីសង្ខេប...</p>
+                    </div>
+
+                    <div class="result-primary-actions">
+                        <button type="button" class="action-pill-btn accent" onclick="sendToDubber()">
+                            <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                            <span data-i18n="story.btn_dubber">Video Dubber</span>
+                        </button>
+                        <button type="button" class="action-pill-btn" onclick="resetStudio()">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span data-i18n="story.btn_new">New</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-toolbar">
+                    <div class="toolbar-group">
+                        <span class="toolbar-label" data-i18n="story.toolbar_copy">Copy</span>
+                        <button type="button" class="action-pill-btn" onclick="copyMasterPrompt()">
+                            <i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+                            <span data-i18n="story.btn_copy_master">Master Prompt</span>
+                        </button>
+                        <button type="button" class="action-pill-btn" onclick="copyAllExtendSequence()">
+                            <i class="fa-solid fa-link text-primary" aria-hidden="true"></i>
+                            <span data-i18n="story.btn_copy_chain">10s Chain</span>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <span class="toolbar-label" data-i18n="story.toolbar_export">Export</span>
+                        <button type="button" class="action-pill-btn" onclick="exportResult('txt')">
+                            <i class="fa-solid fa-file-lines text-secondary" aria-hidden="true"></i>
+                            <span>TXT</span>
+                        </button>
+                        <button type="button" class="action-pill-btn" onclick="exportResult('json')">
+                            <i class="fa-solid fa-code text-secondary" aria-hidden="true"></i>
+                            <span>JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Prompt Anchor Card -->
+            <div class="master-anchor-box" id="masterAnchorBox">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5><i class="fa-solid fa-crown"></i> GLOBAL MASTER PROMPT ANCHOR</h5>
+                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.74rem;" onclick="copyMasterPrompt()">
+                        <i class="fa-regular fa-copy me-1"></i> Copy Master
+                    </button>
+                </div>
+                <p class="small text-light text-opacity-75 mb-2" style="font-size: 0.78rem;">ប្រើ Master Prompt នេះសម្រាប់កំណត់ Cinematography, Color Grading, និងពន្លឺរួម ដើម្បីឱ្យរាល់ Clip ១០ វិនាទីមាន Style ដូចគ្នា៖</p>
+                <div class="master-code" id="masterPromptText">—</div>
+                <div class="mt-2 pt-2 border-top border-secondary border-opacity-50 small" id="masterSubAnchors"></div>
+            </div>
+
+            <!-- Result Tabs -->
+            <ul class="nav result-tabs" id="resultTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-prompts" type="button" role="tab">
+                        <i class="fa-solid fa-film me-1"></i> 10s Extend Chain (<span id="sceneCountBadge">0</span>)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-script" type="button" role="tab">
+                        <i class="fa-solid fa-scroll me-1"></i> Full Script
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-characters" type="button" role="tab">
+                        <i class="fa-solid fa-users me-1"></i> Characters
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-voice" type="button" role="tab">
+                        <i class="fa-solid fa-microphone-lines me-1"></i> TTS Studio
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Result Tab Contents -->
+            <div class="tab-content">
+                <!-- Tab 1: 10s Extend Prompts & Per-Scene Audio -->
+                <div class="tab-pane fade show active" id="tab-prompts" role="tabpanel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-2 px-3 bg-light rounded-3 border">
+                        <span class="small fw-semibold text-secondary"><i class="fa-solid fa-microphone-lines text-primary me-1"></i> សំឡេងនិយាយតាម Scene នីមួយៗ (Per-Scene Voiceover)</span>
+                        <div class="d-flex gap-2 align-items-center">
+                            <label for="globalSceneLang" class="small text-muted mb-0">ភាសាសំឡេង៖</label>
+                            <select class="form-select form-select-sm" id="globalSceneLang" style="width: auto;" onchange="updateSceneAudioLang(this.value)">
+                                <option value="km" selected>🇰🇭 ភាសាខ្មែរ (Khmer Narration)</option>
+                                <option value="en">🇺🇸 English Narration (Nat Geo / BBC)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="scenesContainer"></div>
+                </div>
+
+                <!-- Tab 2: Full Story Script -->
+                <div class="tab-pane fade" id="tab-script" role="tabpanel">
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <ul class="nav nav-pills" id="scriptLangPills">
+                                <li class="nav-item">
+                                    <button class="nav-link active py-1 px-3 fw-semibold small" data-bs-toggle="pill" data-bs-target="#script-km" type="button">🇰🇭 ភាសាខ្មែរ (Khmer)</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link py-1 px-3 fw-semibold small ms-2" data-bs-toggle="pill" data-bs-target="#script-en" type="button">🇺🇸 English Script</button>
+                                </li>
+                            </ul>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="copyFullScript()">
+                                <i class="fa-regular fa-copy me-1"></i> Copy Script
+                            </button>
+                        </div>
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active p-3 bg-white rounded-3 border" style="white-space: pre-line; line-height: 1.8; font-size: 14.5px;" id="fullScriptContent"></div>
+                            <div class="tab-pane fade p-3 bg-white rounded-3 border" style="white-space: pre-line; line-height: 1.8; font-size: 14.5px;" id="fullScriptEnglishContent"></div>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded-3 border" id="moralBox" style="display:none;">
+                        <h6 class="fw-bold text-primary mb-1 small"><i class="fa-solid fa-lightbulb me-1"></i> មេរៀនជីវិត និងសារអប់រំ៖</h6>
+                        <p class="mb-0 small text-muted" id="moralContent"></p>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Characters & Consistency -->
+                <div class="tab-pane fade" id="tab-characters" role="tabpanel">
+                    <div class="row g-3" id="charactersContainer"></div>
+                </div>
+
+                <!-- Tab 4: Voiceover (TTS Studio) -->
+                <div class="tab-pane fade" id="tab-voice" role="tabpanel">
+                    <div class="p-3 bg-light rounded-3 border">
+                        <h6 class="fw-bold mb-3 small"><i class="fa-solid fa-volume-high me-1 text-primary"></i> បង្កើតសំឡេងអានសាច់រឿង (Khmer &amp; English TTS Studio)</h6>
+
+                        <div class="mb-3">
+                            <span class="field-label">ជ្រើសរើសភាសាសំឡេង (Language)</span>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary active fw-semibold px-3 py-1 rounded-pill" id="btnLangKm" onclick="switchTtsLang('km')">
+                                    🇰🇭 ភាសាខ្មែរ (Khmer Voiceover)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-3 py-1 rounded-pill" id="btnLangEn" onclick="switchTtsLang('en')">
+                                    🇺🇸 ភាសាអង់គ្លេស (English Documentary)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="voiceSelect" class="field-label">ជ្រើសរើសសំឡេង (Voice Engine)</label>
+                                <select class="form-select" id="voiceSelect">
+                                    <optgroup label="🇰🇭 សំឡេងខ្មែរ (Khmer Voices)" id="kmVoiceGroup">
+                                        <option value="voxcpm-narration" selected>⚡ VoxCPM 2 (Ultra Human-like Khmer)</option>
+                                        <option value="female">Edge-TTS ស្រី (Sreymom - Natural)</option>
+                                        <option value="male">Edge-TTS ប្រុស (Piseth - Deep)</option>
+                                    </optgroup>
+                                    <optgroup label="🇺🇸 English Documentary Voices" id="enVoiceGroup" style="display:none;">
+                                        <option value="en-male-doc">🎬 Christopher (US - Nat Geo Narrator)</option>
+                                        <option value="en-female-doc">🎙️ Jenny (US - Natural Female)</option>
+                                        <option value="en-uk-doc">🏛️ Ryan (UK - BBC Documentary)</option>
+                                        <option value="en-uk-female">✨ Sonia (UK - British Female)</option>
+                                        <option value="en-male">🎙️ Guy (US - Storyteller)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="voiceSpeed" class="field-label">ល្បឿន (Speed)</label>
+                                <select class="form-select" id="voiceSpeed">
+                                    <option value="+0%" selected>ធម្មតា (1.0x)</option>
+                                    <option value="+10%">លឿនបន្តិច (+10%)</option>
+                                    <option value="+20%">លឿន (+20%)</option>
+                                    <option value="-10%">យឺតបន្តិច (-10%)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn-grad-primary" style="padding: 0.62rem 1rem;" onclick="generateStoryVoice()" id="genVoiceBtn">
+                                    <i class="fa-solid fa-play"></i> Generate Full Story Audio
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="audioPlayerContainer" style="display:none;" class="p-3 bg-white rounded-3 border mt-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i> សំឡេងអានសាច់រឿងពេញលេញ (Full Voiceover)</span>
+                                <a href="#" id="downloadAudioBtn" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" download>
+                                    <i class="fa-solid fa-download me-1"></i> Download MP3
+                                </a>
+                            </div>
+                            <audio id="storyAudioPlayer" controls class="w-100" style="height: 36px;"></audio>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Non-blocking Toast -->
+    <div class="studio-toast" id="studioToast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check text-success"></i>
+        <span id="studioToastText">Copied to clipboard!</span>
+    </div>
+
+    <!-- Settings Modal (fallback when opened standalone) -->
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-gear me-2 text-primary"></i>Gemini &amp; TTS Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="modalGeminiApiKey">Gemini API Key</label>
+                        <input type="password" class="form-control" id="modalGeminiApiKey" placeholder="AIzaSy...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="modalGeminiModel">Gemini Model</label>
+                        <select class="form-select" id="modalGeminiModel">
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (លឿន &amp; ច្បាស់)</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (ឆ្លាតវៃបំផុត)</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">បោះបង់</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" onclick="saveSettingsFromModal()">រក្សាទុក</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/i18n.js"></script>
+    <script>
+        let currentTaskId = null;
+        let storyData = null;
+        let pollTimer = null;
+        let elapsedTimer = null;
+        let elapsedStartMs = 0;
+        let currentTtsLang = 'km';
+        let toastTimer = null;
+        const promptCopyStore = new Map();
+
+        function startElapsedTimer() {
+            stopElapsedTimer();
+            elapsedStartMs = Date.now();
+            const el = document.getElementById('statusTimerText');
+            if (el) el.textContent = '00:00';
+            elapsedTimer = setInterval(() => {
+                const sec = Math.floor((Date.now() - elapsedStartMs) / 1000);
+                const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+                const ss = String(sec % 60).padStart(2, '0');
+                if (el) el.textContent = `${mm}:${ss}`;
+            }, 1000);
+        }
+
+        function stopElapsedTimer() {
+            if (elapsedTimer) {
+                clearInterval(elapsedTimer);
+                elapsedTimer = null;
+            }
+        }
+
+        function cancelGeneration() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+            stopElapsedTimer();
+            currentTaskId = null;
+            setStepState(1);
+            document.getElementById('statusBox').style.display = 'none';
+            document.getElementById('inputPanel').style.display = 'block';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('studioToast');
+            document.getElementById('studioToastText').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function setStepState(step) {
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+            const p3 = document.getElementById('stepPill3');
+            [p1, p2, p3].forEach((el) => el.classList.remove('active', 'done'));
+            if (step === 1) {
+                p1.classList.add('active');
+            } else if (step === 2) {
+                p1.classList.add('done');
+                p2.classList.add('active');
+            } else if (step === 3) {
+                p1.classList.add('done');
+                p2.classList.add('done');
+                p3.classList.add('active');
+            }
+        }
+
+        function selectSceneDuration(val) {
+            document.getElementById('sceneDuration').value = val;
+            document.querySelectorAll('.duration-btn[data-duration]').forEach((btn) => {
+                const active = btn.dataset.duration === val;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            updateSmartSummary();
+        }
+
+        function updateSmartSummary() {
+            const isKm = window.AppI18n && window.AppI18n.getLang() === 'km';
+            const durMap = isKm
+                ? { '10.0': '10 វិ.', '5.0': '5 វិ.', '15.0': '15 វិ.' }
+                : { '10.0': '10s', '5.0': '5s', '15.0': '15s' };
+            const toneMap = isKm
+                ? { cinematic: 'ភាពយន្ត', mystery: 'អាថ៌កំបាំង', action: 'សកម្មភាព', emotional: 'មនោសញ្ចេតនា', humor: 'កំប្លែង', fantasy: 'វេទមន្ត' }
+                : { cinematic: 'Cinematic', mystery: 'Mystery', action: 'Action', emotional: 'Emotional', humor: 'Humor', fantasy: 'Fantasy' };
+            const targetMap = isKm
+                ? { flow: 'Flow AI', all: 'គ្រប់ម៉ូដែល', runway: 'Runway', kling: 'Kling AI', luma: 'Luma', sora: 'Sora', midjourney: 'Midjourney' }
+                : { flow: 'Flow AI', all: 'All Models', runway: 'Runway', kling: 'Kling AI', luma: 'Luma', sora: 'Sora', midjourney: 'Midjourney' };
+
+            const durEl = document.getElementById('sumDuration');
+            const toneEl = document.getElementById('sumTone');
+            const targetEl = document.getElementById('sumTarget');
+            if (durEl) durEl.textContent = durMap[document.getElementById('sceneDuration').value] || '10s';
+            if (toneEl) toneEl.textContent = toneMap[document.getElementById('storyTone').value] || 'Cinematic';
+            if (targetEl) targetEl.textContent = targetMap[document.getElementById('targetAi').value] || 'Flow AI';
+        }
+        updateSmartSummary();
+        window.addEventListener('app:langchange', updateSmartSummary);
+
+        function fillStarterTopic(text) {
+            const area = document.getElementById('storyTextInput');
+            area.value = text;
+            area.focus();
+        }
+
+        // Load Settings on start
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.gemini_api_key) document.getElementById('modalGeminiApiKey').value = data.gemini_api_key;
+                if (data.gemini_model) {
+                    const sel = document.getElementById('modalGeminiModel');
+                    if (sel) sel.value = data.gemini_model;
+                    const pill = document.getElementById('activeModelPill');
+                    if (pill) pill.textContent = data.gemini_model;
+                }
+            } catch (e) {}
+        }
+        loadSettings();
+
+        function openSettingsModal() {
+            if (window.self !== window.top && typeof window.parent?.openSettingsModal === 'function') {
+                window.parent.openSettingsModal();
+                return;
+            }
+            new bootstrap.Modal(document.getElementById('settingsModal')).show();
+        }
+
+        async function saveSettingsFromModal() {
+            const key = document.getElementById('modalGeminiApiKey').value.trim();
+            const model = document.getElementById('modalGeminiModel').value;
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gemini_api_key: key, gemini_model: model })
+                });
+                const pill = document.getElementById('activeModelPill');
+                if (pill) pill.textContent = model;
+                bootstrap.Modal.getInstance(document.getElementById('settingsModal')).hide();
+                showToast('រក្សាទុក Settings ដោយជោគជ័យ!');
+            } catch (e) {
+                alert('កំហុសក្នុងការរក្សាទុក៖ ' + e.message);
+            }
+        }
+
+        // Drag & Drop for Video File Upload
+        (function wireDropZone() {
+            const zone = document.getElementById('dropZone');
+            const input = document.getElementById('videoFileInput');
+            if (!zone || !input) return;
+
+            ['dragenter', 'dragover'].forEach((evt) => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((evt) => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('dragover');
+                });
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer?.files;
+                if (files && files.length > 0) {
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    input.files = dt.files;
+                    handleFileSelected(input);
+                }
+            });
+        })();
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const cleanUrl = url.trim();
+            const m = cleanUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_-]{11})/i);
+            if (m && m[1]) return m[1];
+            const m2 = cleanUrl.match(/([a-zA-Z0-9_-]{11})/);
+            return m2 ? m2[1] : null;
+        }
+
+        let checkDebounce = null;
+        function autoCheckLink() {
+            clearTimeout(checkDebounce);
+            checkDebounce = setTimeout(() => {
+                const url = (document.getElementById('videoUrlInput').value || '').trim();
+                if (url.length > 10) {
+                    checkMediaLink();
+                }
+            }, 300);
+        }
+
+        async function checkMediaLink() {
+            const urlInput = document.getElementById('videoUrlInput');
+            const url = (urlInput.value || '').trim();
+            if (!url) {
+                showError('សូមបញ្ចូលតំណភ្ជាប់ YouTube ឬ TikTok ជាមុនសិន!');
+                urlInput.focus();
+                return;
+            }
+            const btn = document.getElementById('checkLinkBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងពិនិត្យ...';
+            hideError();
+
+            const ytId = extractYouTubeId(url);
+            if (ytId) {
+                document.getElementById('mediaThumb').src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+                document.getElementById('mediaTitle').textContent = 'YouTube Video (ត្រៀមរួចរាល់)';
+                document.getElementById('mediaUploader').textContent = 'YouTube Creator';
+                document.getElementById('mediaDuration').textContent = 'Ready';
+                document.getElementById('mediaPlatform').textContent = 'YOUTUBE';
+                document.getElementById('mediaPreviewBox').style.display = 'block';
+            } else if (url.includes('tiktok.com')) {
+                document.getElementById('mediaThumb').src = 'https://images.unsplash.com/photo-1536240478700-b869070f9279?w=400';
+                document.getElementById('mediaTitle').textContent = 'TikTok Video (ត្រៀមរួចរាល់)';
+                document.getElementById('mediaUploader').textContent = 'TikTok Creator';
+                document.getElementById('mediaDuration').textContent = 'Shorts';
+                document.getElementById('mediaPlatform').textContent = 'TIKTOK';
+                document.getElementById('mediaPreviewBox').style.display = 'block';
+            }
+
+            try {
+                const res = await fetch('/api/story/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    if (data.thumbnail) document.getElementById('mediaThumb').src = data.thumbnail;
+                    if (data.title) document.getElementById('mediaTitle').textContent = data.title;
+                    if (data.uploader) document.getElementById('mediaUploader').textContent = data.uploader;
+                    if (data.duration) {
+                        const dur = `${Math.floor(data.duration / 60)}:${String(data.duration % 60).padStart(2, '0')}`;
+                        document.getElementById('mediaDuration').textContent = dur;
+                    }
+                    if (data.platform) document.getElementById('mediaPlatform').textContent = data.platform.toUpperCase();
+                    document.getElementById('mediaPreviewBox').style.display = 'block';
+                    document.getElementById('sourceStatusBadge').textContent = 'Link Ready';
+                }
+            } catch (e) {
+                console.warn('Backend fetch info warning:', e);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-1"></i> ពិនិត្យ';
+            }
+        }
+
+        function handleFileSelected(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('fileSelectedName').textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+                document.getElementById('fileSelectedBox').style.display = 'flex';
+                document.getElementById('sourceStatusBadge').textContent = 'Video Ready';
+            }
+        }
+
+        function clearSelectedVideoFile() {
+            document.getElementById('videoFileInput').value = '';
+            document.getElementById('fileSelectedBox').style.display = 'none';
+            document.getElementById('sourceStatusBadge').textContent = '3 Sources';
+        }
+
+        async function startStoryGeneration() {
+            hideError();
+            const btn = document.getElementById('generateBtn');
+            const origHtml = btn.innerHTML;
+
+            const activeNav = document.querySelector('#sourceTabs .nav-link.active');
+            const activeTab = activeNav ? activeNav.id : 'tab-link-btn';
+            const formData = new FormData();
+
+            const urlVal = document.getElementById('videoUrlInput').value.trim();
+            const fileInput = document.getElementById('videoFileInput');
+            const textVal = document.getElementById('storyTextInput').value.trim();
+
+            if (activeTab === 'tab-link-btn' && urlVal) {
+                formData.append('video_url', urlVal);
+            } else if (activeTab === 'tab-file-btn' && fileInput.files && fileInput.files[0]) {
+                formData.append('video', fileInput.files[0]);
+            } else if (activeTab === 'tab-text-btn' && textVal) {
+                formData.append('story_text', textVal);
+            } else {
+                if (urlVal) formData.append('video_url', urlVal);
+                else if (fileInput.files && fileInput.files[0]) formData.append('video', fileInput.files[0]);
+                else if (textVal) formData.append('story_text', textVal);
+                else {
+                    showError('សូមបញ្ចូលតំណភ្ជាប់ YouTube/TikTok, Upload វីដេអូ ឬសរសេរប្រធានបទសាច់រឿងជាមុនសិន!');
+                    return;
+                }
+            }
+
+            formData.append('mode', document.getElementById('storyMode').value);
+            formData.append('scene_duration', document.getElementById('sceneDuration').value);
+            formData.append('tone', document.getElementById('storyTone').value);
+            formData.append('target_ai', document.getElementById('targetAi').value);
+            formData.append('custom_notes', document.getElementById('customNotes').value.trim());
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>កំពុងចាប់ផ្តើម...</span>';
+
+            setStepState(2);
+            document.getElementById('inputPanel').style.display = 'none';
+            document.getElementById('statusBox').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'none';
+            startElapsedTimer();
+            updateProgress(10, window.AppI18n && window.AppI18n.getLang() === 'en' ? 'Submitting source to AI pipeline...' : 'កំពុងបញ្ជូនទិន្នន័យទៅកាន់ប្រព័ន្ធ AI...');
+
+            try {
+                const res = await fetch('/api/story/generate', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    if (data.missing_key) {
+                        openSettingsModal();
+                        throw new Error('សូមបញ្ចូល Gemini API Key នៅក្នុង Settings ជាមុនសិន!');
+                    }
+                    throw new Error(data.error || 'Failed to start story generation');
+                }
+                currentTaskId = data.task_id;
+                pollStoryStatus(data.task_id);
+            } catch (e) {
+                stopElapsedTimer();
+                showError(e.message);
+                setStepState(1);
+                document.getElementById('statusBox').style.display = 'none';
+                document.getElementById('inputPanel').style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function pollStoryStatus(taskId) {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/story/status/${taskId}`);
+                    const data = await res.json();
+                    if (data.status === 'processing') {
+                        updateProgress(data.progress || 20, data.message || 'AI កំពុងវិភាគ...');
+                    } else if (data.status === 'done') {
+                        clearInterval(pollTimer);
+                        loadStoryResult(taskId);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollTimer);
+                        stopElapsedTimer();
+                        showError(data.error || data.message || 'Processing error');
+                        setStepState(1);
+                        document.getElementById('statusBox').style.display = 'none';
+                        document.getElementById('inputPanel').style.display = 'block';
+                    }
+                } catch (e) {
+                    clearInterval(pollTimer);
+                    stopElapsedTimer();
+                    showError('Error checking status: ' + e.message);
+                }
+            }, 1500);
+        }
+
+        async function loadStoryResult(taskId) {
+            try {
+                const res = await fetch(`/api/story/result/${taskId}`);
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Result not available');
+                storyData = data.result;
+                renderStoryResult(storyData);
+                stopElapsedTimer();
+                setStepState(3);
+                document.getElementById('statusBox').style.display = 'none';
+                document.getElementById('resultBox').style.display = 'block';
+            } catch (e) {
+                stopElapsedTimer();
+                showError('Error loading result: ' + e.message);
+                setStepState(1);
+                document.getElementById('statusBox').style.display = 'none';
+                document.getElementById('inputPanel').style.display = 'block';
+            }
+        }
+
+        function registerCopyKey(key, text) {
+            promptCopyStore.set(key, text || '');
+            return key;
+        }
+
+        function copyByKey(key) {
+            const text = promptCopyStore.get(key) || '';
+            if (!text) return;
+            copyText(text);
+        }
+
+        function updateSceneAudioLang(val) {
+            currentTtsLang = val;
+        }
+
+        function renderStoryResult(data) {
+            promptCopyStore.clear();
+            document.getElementById('resTitle').textContent = data.title || 'AI Story';
+            document.getElementById('resGenre').textContent = data.genre || 'Story';
+            document.getElementById('resLogline').textContent = data.logline || '';
+            document.getElementById('fullScriptContent').textContent = data.story_script || '';
+            document.getElementById('fullScriptEnglishContent').textContent = data.story_script_english || data.story_script || '';
+
+            const master = data.master_prompt || {};
+            const masterText = master.style_anchor || 'Cinematic master visual style anchor';
+            document.getElementById('masterPromptText').textContent = masterText;
+
+            let subHtml = '';
+            if (master.environment_anchor) {
+                subHtml += `<div class="mb-1"><strong>Environment:</strong> ${escapeHtml(master.environment_anchor)}</div>`;
+            }
+            if (master.character_anchor) {
+                subHtml += `<div><strong>Character Consistency:</strong> ${escapeHtml(master.character_anchor)}</div>`;
+            }
+            document.getElementById('masterSubAnchors').innerHTML = subHtml;
+
+            if (data.moral_lesson) {
+                document.getElementById('moralContent').textContent = data.moral_lesson;
+                document.getElementById('moralBox').style.display = 'block';
+            } else {
+                document.getElementById('moralBox').style.display = 'none';
+            }
+
+            const scenes = data.scene_prompts || data.segments || [];
+            document.getElementById('sceneCountBadge').textContent = scenes.length;
+            const resSceneStat = document.getElementById('resSceneStat');
+            if (resSceneStat) resSceneStat.textContent = scenes.length;
+            const container = document.getElementById('scenesContainer');
+            container.innerHTML = '';
+
+            scenes.forEach((sc, idx) => {
+                const num = sc.scene_number || (idx + 1);
+                let extendPrompt = sc.extend_video_prompt || sc.video_prompt || '';
+                const firstFrame = sc.first_frame_prompt || sc.midjourney_prompt || '';
+                const fluxPrompt = sc.flux_prompt || '';
+                const action = sc.action_khmer || sc.scene_action || '';
+                const narrKm = sc.narration_khmer || sc.narration_text || sc.action_khmer || '';
+                let narrEn = sc.narration_english || '';
+                if (!narrEn || narrEn.startsWith('/') || narrEn.includes('/Voiceover') || narrEn.toLowerCase() === 'voiceover:' || narrEn.length < 5) {
+                    narrEn = '';
+                    if (extendPrompt) {
+                        const match = extendPrompt.match(/(?:Audio|Voiceover)[^"]*?"([^"]{5,})"/i);
+                        if (match && match[1]) narrEn = match[1].trim();
+                    }
+                }
+                sc.narration_english = narrEn;
+                const continuity = sc.transition_continuity || '';
+
+                const extKey = registerCopyKey(`ext-${num}`, extendPrompt);
+                const kfKey = registerCopyKey(`kf-${num}`, firstFrame);
+                const fluxKey = registerCopyKey(`flux-${num}`, fluxPrompt);
+
+                const card = document.createElement('div');
+                card.className = 'scene-card';
+                card.id = `scene-card-${num}`;
+                card.innerHTML = `
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge badge-pill badge-purple fw-bold">🎬 Scene ${num} ${sc.timestamp ? `[${escapeHtml(sc.timestamp)}]` : ''}</span>
+                            <span class="extend-chain-badge"><i class="fa-solid fa-link me-1"></i>${num === 1 ? 'Initial Clip' : `Extend From Scene ${num - 1}`}</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            ${sc.camera_movement ? `<span class="badge badge-pill badge-blue"><i class="fa-solid fa-video me-1"></i>${escapeHtml(sc.camera_movement)}</span>` : ''}
+                            ${sc.lighting_mood ? `<span class="badge badge-pill badge-amber"><i class="fa-solid fa-sun me-1"></i>${escapeHtml(sc.lighting_mood)}</span>` : ''}
+                        </div>
+                    </div>
+
+                    ${action ? `<p class="mb-2 fw-semibold small text-dark"><i class="fa-solid fa-clapperboard text-primary me-1"></i> ${escapeHtml(action)}</p>` : ''}
+
+                    <div class="p-2 px-3 rounded-3 bg-light border mb-2" style="border-inline-start: 3.5px solid #6366F1 !important;">
+                        <p class="mb-1 text-dark" style="font-size: 0.87rem; line-height: 1.55;">
+                            <span class="badge bg-primary me-1">🇰🇭 ខ្មែរ</span> <strong>"${escapeHtml(narrKm)}"</strong>
+                        </p>
+                        <p class="mb-0 text-muted fst-italic" style="font-size: 0.82rem; line-height: 1.45;">
+                            <span class="badge bg-success me-1">🇺🇸 EN</span> "<span id="narr-en-text-${num}">${escapeHtml(narrEn) || 'ចុច Read English ដើម្បីបកប្រែ &amp; អាន'}</span>"
+                        </p>
+                    </div>
+
+                    <div class="scene-audio-box">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex gap-2 align-items-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold" id="btn-sc-km-${num}" onclick="generateSceneAudio(${num}, 'km')">
+                                    <i class="fa-solid fa-volume-high me-1"></i> 🇰🇭 អានខ្មែរ
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold" id="btn-sc-en-${num}" onclick="generateSceneAudio(${num}, 'en')">
+                                    <i class="fa-solid fa-volume-high me-1"></i> 🇺🇸 Read English
+                                </button>
+                            </div>
+                            <div id="scene-audio-ctrl-${num}" style="display:none;" class="d-flex align-items-center gap-2 flex-grow-1 ms-md-2">
+                                <audio id="audio-sc-${num}" controls style="height: 32px; width: 100%; max-width: 280px;"></audio>
+                                <a href="#" id="dl-sc-${num}" class="btn btn-sm btn-outline-secondary rounded-pill px-2" download title="Download MP3">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${continuity ? `
+                    <div class="continuity-notice">
+                        <i class="fa-solid fa-arrows-split-up-and-left me-1"></i> <strong>Continuity Hook:</strong> ${escapeHtml(continuity)}
+                    </div>` : ''}
+
+                    ${extendPrompt ? `
+                    <div class="prompt-box extend-prompt-box">
+                        <span class="badge bg-danger mb-1"><i class="fa-solid fa-video me-1"></i> 10s Video Extend Prompt</span>
+                        <button type="button" class="btn-copy-prompt" onclick="copyByKey('${extKey}')"><i class="fa-regular fa-copy me-1"></i>Copy</button>
+                        <div class="mt-1">${escapeHtml(extendPrompt)}</div>
+                    </div>` : ''}
+
+                    ${firstFrame ? `
+                    <div class="prompt-box">
+                        <span class="badge bg-primary mb-1"><i class="fa-solid fa-image me-1"></i> Start Keyframe (Flow AI / FLUX / Midjourney)</span>
+                        <button type="button" class="btn-copy-prompt" onclick="copyByKey('${kfKey}')"><i class="fa-regular fa-copy me-1"></i>Copy</button>
+                        <div class="mt-1">${escapeHtml(firstFrame)}</div>
+                    </div>` : ''}
+
+                    ${fluxPrompt && fluxPrompt !== firstFrame ? `
+                    <div class="prompt-box" style="background:#171B3A; border-color: rgba(99, 102, 241, 0.45);">
+                        <span class="badge bg-info mb-1"><i class="fa-solid fa-water me-1"></i> Flow AI &amp; FLUX.1 Photoreal Prompt</span>
+                        <button type="button" class="btn-copy-prompt" onclick="copyByKey('${fluxKey}')"><i class="fa-regular fa-copy me-1"></i>Copy</button>
+                        <div class="mt-1">${escapeHtml(fluxPrompt)}</div>
+                    </div>` : ''}
+                `;
+                container.appendChild(card);
+            });
+
+            // Render Characters
+            const charContainer = document.getElementById('charactersContainer');
+            charContainer.innerHTML = '';
+            (data.characters || []).forEach((ch, idx) => {
+                const charKey = registerCopyKey(`char-${idx}`, ch.visual_prompt || '');
+                const col = document.createElement('div');
+                col.className = 'col-md-6';
+                col.innerHTML = `
+                    <div class="p-3 bg-light rounded-3 border h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold mb-0 text-primary">${escapeHtml(ch.name || 'Character')}</h6>
+                            <span class="badge badge-pill badge-pink">${escapeHtml(ch.role || 'Role')}</span>
+                        </div>
+                        ${ch.personality_khmer ? `<p class="small text-muted mb-2">${escapeHtml(ch.personality_khmer)}</p>` : ''}
+                        <div class="prompt-box mt-2">
+                            <span class="badge bg-secondary mb-1">Character Visual Prompt</span>
+                            <button type="button" class="btn-copy-prompt" onclick="copyByKey('${charKey}')"><i class="fa-regular fa-copy me-1"></i>Copy</button>
+                            <div class="mt-1">${escapeHtml(ch.visual_prompt || '')}</div>
+                        </div>
+                    </div>
+                `;
+                charContainer.appendChild(col);
+            });
+        }
+
+        // Per-Scene Audio Generator
+        async function generateSceneAudio(sceneNum, lang) {
+            if (!storyData) return;
+            const scenes = storyData.scene_prompts || storyData.segments || [];
+            const sc = scenes.find(s => (s.scene_number || 1) === sceneNum) || scenes[sceneNum - 1] || scenes[0];
+            if (!sc) {
+                alert('រកមិនឃើញទិន្នន័យ Scene នេះឡើយ');
+                return;
+            }
+
+            const btn = document.getElementById(`btn-sc-${lang}-${sceneNum}`);
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            let text = '';
+            if (lang === 'en') {
+                if (sc.narration_english && !sc.narration_english.includes('/Voiceover') && sc.narration_english.length >= 5) {
+                    text = sc.narration_english;
+                } else {
+                    const textEl = document.getElementById(`narr-en-text-${sceneNum}`);
+                    if (textEl && textEl.textContent.trim() && !textEl.textContent.includes('/Voiceover') && !textEl.textContent.includes('ចុច Read English')) {
+                        text = textEl.textContent.trim();
+                    }
+                }
+
+                if (!text || text.includes('/Voiceover') || text.length < 5) {
+                    const srcKm = sc.narration_khmer || sc.narration_text || sc.action_khmer || '';
+                    if (srcKm) {
+                        try {
+                            const transRes = await fetch('/api/story/translate', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ text: srcKm })
+                            });
+                            const transData = await transRes.json();
+                            if (transData.success && transData.english_text) {
+                                text = transData.english_text;
+                                sc.narration_english = text;
+                                const enSpan = document.getElementById(`narr-en-text-${sceneNum}`);
+                                if (enSpan) enSpan.textContent = text;
+                            }
+                        } catch (err) {
+                            console.error('Translation error:', err);
+                        }
+                    }
+                }
+            } else {
+                text = sc.narration_khmer || sc.narration_text || sc.action_khmer || sc.text || '';
+            }
+
+            if (!text || text.trim() === '') {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                alert('គ្មានអត្ថបទនិយាយសម្រាប់ Scene នេះឡើយ');
+                return;
+            }
+
+            const voice = (lang === 'en') ? 'en-male-doc' : 'voxcpm-narration';
+
+            try {
+                const res = await fetch('/api/story/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text: text,
+                        voice: voice,
+                        speed: '+0%'
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Failed to generate scene audio');
+
+                const ctrl = document.getElementById(`scene-audio-ctrl-${sceneNum}`);
+                const audio = document.getElementById(`audio-sc-${sceneNum}`);
+                const dl = document.getElementById(`dl-sc-${sceneNum}`);
+                audio.src = data.audio_url;
+                dl.href = data.audio_url;
+                ctrl.style.display = 'flex';
+                audio.play();
+            } catch (e) {
+                alert('កំហុសក្នុងការបង្កើតសំឡេង Scene៖ ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function switchTtsLang(lang) {
+            currentTtsLang = lang;
+            const btnKm = document.getElementById('btnLangKm');
+            const btnEn = document.getElementById('btnLangEn');
+            const kmGroup = document.getElementById('kmVoiceGroup');
+            const enGroup = document.getElementById('enVoiceGroup');
+            const voiceSelect = document.getElementById('voiceSelect');
+
+            if (lang === 'en') {
+                btnEn.classList.add('active');
+                btnKm.classList.remove('active');
+                kmGroup.style.display = 'none';
+                enGroup.style.display = 'block';
+                voiceSelect.value = 'en-male-doc';
+            } else {
+                btnKm.classList.add('active');
+                btnEn.classList.remove('active');
+                kmGroup.style.display = 'block';
+                enGroup.style.display = 'none';
+                voiceSelect.value = 'voxcpm-narration';
+            }
+        }
+
+        async function generateStoryVoice() {
+            if (!storyData) {
+                alert('គ្មានទិន្នន័យសាច់រឿងឡើយ');
+                return;
+            }
+
+            const text = (currentTtsLang === 'en') ? (storyData.story_script_english || storyData.story_script) : storyData.story_script;
+            if (!text) {
+                alert('គ្មានអត្ថបទសាច់រឿងសម្រាប់បង្កើតសំឡេងឡើយ');
+                return;
+            }
+
+            const btn = document.getElementById('genVoiceBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating Speech...';
+
+            try {
+                const res = await fetch('/api/story/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text: text,
+                        voice: document.getElementById('voiceSelect').value,
+                        speed: document.getElementById('voiceSpeed').value
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Failed to generate voice');
+
+                const player = document.getElementById('storyAudioPlayer');
+                player.src = data.audio_url;
+                document.getElementById('downloadAudioBtn').href = data.audio_url;
+                document.getElementById('audioPlayerContainer').style.display = 'block';
+                player.play();
+            } catch (e) {
+                alert('កំហុសក្នុងការបង្កើតសំឡេង៖ ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Generate Full Story Audio';
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            showToast('បានចម្លងទៅ Clipboard រួចរាល់!');
+        }
+
+        function copyMasterPrompt() {
+            if (!storyData || !storyData.master_prompt) return;
+            const m = storyData.master_prompt;
+            const str = `MASTER PROMPT ANCHOR:\nStyle: ${m.style_anchor || ''}\nEnvironment: ${m.environment_anchor || ''}\nCharacter: ${m.character_anchor || ''}`;
+            copyText(str);
+        }
+
+        function copyFullScript() {
+            if (!storyData) return;
+            const text = (currentTtsLang === 'en') ? (storyData.story_script_english || storyData.story_script) : (storyData.story_script || '');
+            copyText(text);
+        }
+
+        function copyAllExtendSequence() {
+            if (!storyData || !storyData.scene_prompts) return;
+            const master = storyData.master_prompt || {};
+            let output = `🌟 GLOBAL MASTER PROMPT ANCHOR:\n${master.style_anchor || ''}\n\n` +
+                         `=======================================================\n` +
+                         `🎥 10-SECOND VIDEO EXTEND SEQUENCE (RUNWAY / KLING / SORA / VEO)\n` +
+                         `=======================================================\n\n`;
+
+            storyData.scene_prompts.forEach((s, i) => {
+                output += `🎬 SCENE ${s.scene_number || i + 1} [${s.timestamp || ''}] (10s)\n` +
+                          `Action: ${s.action_khmer || ''}\n` +
+                          `Khmer Narration: ${s.narration_khmer || ''}\n` +
+                          `English Narration: ${s.narration_english || ''}\n` +
+                          `Start Keyframe: ${s.first_frame_prompt || ''}\n` +
+                          `Extend Video Prompt: ${s.extend_video_prompt || s.video_prompt || ''}\n` +
+                          `Continuity: ${s.transition_continuity || ''}\n\n`;
+            });
+            copyText(output);
+        }
+
+        function exportResult(fmt) {
+            if (!currentTaskId) return;
+            window.location.href = `/api/story/export/${currentTaskId}/${fmt}`;
+        }
+
+        function sendToDubber() {
+            if (!storyData) return;
+            sessionStorage.setItem('imported_recap_data', JSON.stringify({
+                segments: storyData.segments || storyData.scene_prompts || [],
+                title: storyData.title || 'AI Story'
+            }));
+            if (window.self !== window.top && typeof window.parent?.navigateTo === 'function') {
+                window.parent.navigateTo('dub');
+            } else {
+                window.location.href = '/dub';
+            }
+        }
+
+        function updateProgress(percent, msg) {
+            const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+            const bar = document.getElementById('progressBar');
+            const track = document.getElementById('progressTrack');
+            const pctEl = document.getElementById('progressPercent');
+            const msgEl = document.getElementById('statusMessage');
+            const banner = document.getElementById('statusBanner');
+
+            if (bar) bar.style.width = pct + '%';
+            if (track) track.setAttribute('aria-valuenow', String(pct));
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (msgEl && msg) msgEl.textContent = msg;
+
+            if (banner) {
+                const isWarn = /503|429|high demand|មមាញឹក|ប្តូរទៅប្រើ|retry|wait/i.test(String(msg || ''));
+                banner.classList.toggle('is-warn', isWarn);
+            }
+
+            const s1 = document.getElementById('genStage1');
+            const s2 = document.getElementById('genStage2');
+            const s3 = document.getElementById('genStage3');
+            if (s1 && s2 && s3) {
+                [s1, s2, s3].forEach((el) => el.classList.remove('is-active', 'is-done'));
+                if (pct < 35) {
+                    s1.classList.add('is-active');
+                } else if (pct < 85) {
+                    s1.classList.add('is-done');
+                    s2.classList.add('is-active');
+                } else if (pct < 100) {
+                    s1.classList.add('is-done');
+                    s2.classList.add('is-done');
+                    s3.classList.add('is-active');
+                } else {
+                    s1.classList.add('is-done');
+                    s2.classList.add('is-done');
+                    s3.classList.add('is-done');
+                }
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('generalError');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('generalError').style.display = 'none';
+        }
+
+        function resetStudio() {
+            setStepState(1);
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('statusBox').style.display = 'none';
+            document.getElementById('inputPanel').style.display = 'block';
+            document.getElementById('mediaPreviewBox').style.display = 'none';
+            document.getElementById('fileSelectedBox').style.display = 'none';
+            document.getElementById('videoUrlInput').value = '';
+            document.getElementById('storyTextInput').value = '';
+            document.getElementById('sourceStatusBadge').textContent = '3 Sources';
+            storyData = null;
+            currentTaskId = null;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+
+</html>

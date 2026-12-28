@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.DS_Store
+.env
+config.json
+outputs/
+temp/
+scratch/
+*.zip
+start_mac.command
+start_windows.bat

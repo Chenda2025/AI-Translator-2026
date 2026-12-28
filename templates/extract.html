@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extract Chinese Text from Video</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            background: #f0f2f5;
+            font-family: 'Khmer OS', 'Noto Sans Khmer', Arial, sans-serif;
+        }
+        .main-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #F1F5F9;
+            padding: 1.5rem 1.75rem;
+        }
+        .card-header h3 {
+            font-weight: 700;
+            color: #0F172A;
+        }
+        .card-header p {
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+        .card-body {
+            padding: 1.75rem;
+        }
+        .upload-area {
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .upload-area:hover {
+            border-color: #6366F1;
+            background: #EEF2FF;
+        }
+        .upload-area i {
+            font-size: 3rem;
+            color: #94A3B8;
+            margin-bottom: 0.5rem;
+        }
+        .upload-area h6 {
+            font-weight: 600;
+            color: #0F172A;
+        }
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #F1F5F9;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+        .file-info.show {
+            display: flex;
+        }
+        .form-select, .form-control {
+            border-radius: 12px;
+            border: 2px solid #E2E8F0;
+            padding: 8px 14px;
+            font-size: 14px;
+        }
+        .form-select:focus, .form-control:focus {
+            border-color: #6366F1;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+        }
+        .btn-primary {
+            background: #6366F1;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .btn-primary:hover {
+            background: #4F46E5;
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            background: #A5B4FC;
+            transform: none;
+        }
+        .btn-success {
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #6366F1, #8B5CF6);
+        }
+        .badge-status {
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-processing {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .badge-done {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .badge-error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        .result-box {
+            background: #1E293B;
+            color: #E2E8F0;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .settings-box {
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            border: 1px solid #E2E8F0;
+        }
+        .settings-box label {
+            font-weight: 500;
+            font-size: 13px;
+            color: #0F172A;
+        }
+        .format-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .format-badge.json {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .format-badge.txt {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-language me-2"></i>Extract Chinese Text from Video</h3>
+            <p class="mb-0 opacity-75">Upload video to extract Chinese text using Whisper</p>
+        </div>
+        <div class="card-body">
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <i class="fa-solid fa-cloud-upload-alt"></i>
+                <h6>Click to upload video file</h6>
+                <p class="small text-muted mb-0">or drag and drop (MP4, MOV, AVI, MKV)</p>
+                <input type="file" id="fileInput" accept="video/*" style="display:none;">
+            </div>
+
+            <div id="fileInfo" class="file-info">
+                <span id="fileNameDisplay">video.mp4</span>
+                <span id="fileSizeDisplay" class="text-muted small"></span>
+                <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="removeFile()">
+                    <i class="fa-regular fa-trash-can"></i> Remove
+                </button>
+            </div>
+
+            <!-- Settings -->
+            <div class="settings-box">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="small fw-semibold">Language</label>
+                        <select id="language" class="form-select">
+                            <option value="zh">Chinese</option>
+                            <option value="km">Khmer</option>
+                            <option value="en">English</option>
+                            <option value="auto">Auto Detect</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small fw-semibold">Model Size</label>
+                        <select id="modelSize" class="form-select">
+                            <option value="tiny">Tiny (Fast)</option>
+                            <option value="base">Base</option>
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large (Accurate)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-semibold">Output Format</label>
+                        <select id="outputFormat" class="form-select">
+                            <option value="segments">Segments (with timestamps)</option>
+                            <option value="paragraph">Paragraph (single text)</option>
+                            <option value="tts_json" selected>🎤 TTS JSON (text only)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-semibold">&nbsp;</label>
+                        <button class="btn btn-primary w-100" id="extractBtn" onclick="startExtract()">
+                            <i class="fa-solid fa-play me-1"></i> Extract
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <span class="format-badge json">TTS JSON</span>
+                    <span class="text-muted small">Output format: [{"text": "..."}, {"text": "..."}]</span>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div id="progressSection" style="display:none;" class="mt-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span id="statusText" class="fw-semibold">Processing...</span>
+                    <span id="statusBadge" class="badge-status badge-processing">⏳ Processing</span>
+                </div>
+                <div class="progress mt-2">
+                    <div id="progressBar" class="progress-bar" style="width:0%"></div>
+                </div>
+                <div id="statusMessage" class="text-muted small mt-1"></div>
+            </div>
+
+            <!-- Result -->
+            <div id="resultSection" style="display:none;" class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="fa-regular fa-circle-check text-success me-2"></i>Extracted Text</h6>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="downloadResult('txt')">
+                            <i class="fa-solid fa-download me-1"></i> .TXT
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="downloadResult('json')">
+                            <i class="fa-solid fa-download me-1"></i> .JSON
+                        </button>
+                        <button class="btn btn-sm btn-success" onclick="copyResult()">
+                            <i class="fa-regular fa-copy me-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                <div id="resultBox" class="result-box"></div>
+                <div class="mt-2 text-muted small">
+                    <span id="resultInfo">0 segments, 0 characters</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let taskId = null;
+let statusInterval = null;
+let resultData = null;
+let uploadedFile = null;
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#6366F1';
+    uploadArea.style.background = '#EEF2FF';
+});
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '#CBD5E1';
+    uploadArea.style.background = '#F8FAFC';
+});
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#CBD5E1';
+    uploadArea.style.background = '#F8FAFC';
+    if (e.dataTransfer.files.length > 0) {
+        handleFile(e.dataTransfer.files[0]);
+    }
+});
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+    }
+});
+
+function handleFile(file) {
+    uploadedFile = file;
+    document.getElementById('fileNameDisplay').textContent = file.name;
+    document.getElementById('fileSizeDisplay').textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+    document.getElementById('fileInfo').classList.add('show');
+    document.getElementById('extractBtn').disabled = false;
+}
+
+function removeFile() {
+    uploadedFile = null;
+    document.getElementById('fileInfo').classList.remove('show');
+    document.getElementById('fileInput').value = '';
+    document.getElementById('extractBtn').disabled = true;
+    document.getElementById('resultSection').style.display = 'none';
+    document.getElementById('progressSection').style.display = 'none';
+}
+
+// ============================================================
+// START EXTRACT
+// ============================================================
+async function startExtract() {
+    if (!uploadedFile) {
+        alert('Please upload a video file first.');
+        return;
+    }
+
+    // Upload file
+    const formData = new FormData();
+    formData.append('video', uploadedFile);
+
+    document.getElementById('extractBtn').disabled = true;
+    document.getElementById('progressSection').style.display = 'block';
+    document.getElementById('resultSection').style.display = 'none';
+    document.getElementById('statusText').textContent = 'Uploading...';
+    document.getElementById('statusBadge').textContent = '⏳ Uploading';
+    document.getElementById('statusBadge').className = 'badge-status badge-processing';
+    document.getElementById('progressBar').style.width = '10%';
+    document.getElementById('statusMessage').textContent = 'Uploading video file...';
+
+    try {
+        // Upload
+        const uploadRes = await fetch('/api/extract/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!uploadRes.ok) {
+            throw new Error('Upload failed');
+        }
+
+        const uploadData = await uploadRes.json();
+        taskId = uploadData.task_id;
+
+        // Start extraction
+        const language = document.getElementById('language').value;
+        const modelSize = document.getElementById('modelSize').value;
+        const outputFormat = document.getElementById('outputFormat').value;
+
+        document.getElementById('statusText').textContent = 'Extracting...';
+        document.getElementById('statusBadge').textContent = '⏳ Processing';
+        document.getElementById('progressBar').style.width = '20%';
+        document.getElementById('statusMessage').textContent = 'Starting extraction...';
+
+        const startRes = await fetch('/api/extract/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                task_id: taskId,
+                language: language,
+                model_size: modelSize,
+                output_format: outputFormat
+            })
+        });
+
+        if (!startRes.ok) {
+            throw new Error('Failed to start extraction');
+        }
+
+        // Start polling
+        startPolling();
+
+    } catch (error) {
+        document.getElementById('statusText').textContent = '❌ Error';
+        document.getElementById('statusBadge').textContent = 'Error';
+        document.getElementById('statusBadge').className = 'badge-status badge-error';
+        document.getElementById('statusMessage').textContent = error.message;
+        document.getElementById('extractBtn').disabled = false;
+        console.error('Error:', error);
+    }
+}
+
+// ============================================================
+// POLLING
+// ============================================================
+function startPolling() {
+    if (statusInterval) clearInterval(statusInterval);
+
+    statusInterval = setInterval(async () => {
+        try {
+            const res = await fetch(`/api/extract/status/${taskId}`);
+            const data = await res.json();
+
+            if (data.progress !== undefined) {
+                document.getElementById('progressBar').style.width = data.progress + '%';
+            }
+            if (data.message) {
+                document.getElementById('statusMessage').textContent = data.message;
+            }
+
+            if (data.status === 'done') {
+                clearInterval(statusInterval);
+                statusInterval = null;
+                document.getElementById('statusText').textContent = '✅ Done!';
+                document.getElementById('statusBadge').textContent = '✅ Done';
+                document.getElementById('statusBadge').className = 'badge-status badge-done';
+                document.getElementById('progressBar').style.width = '100%';
+                document.getElementById('extractBtn').disabled = false;
+
+                await loadResult();
+
+            } else if (data.status === 'error') {
+                clearInterval(statusInterval);
+                statusInterval = null;
+                document.getElementById('statusText').textContent = '❌ Error';
+                document.getElementById('statusBadge').textContent = 'Error';
+                document.getElementById('statusBadge').className = 'badge-status badge-error';
+                document.getElementById('statusMessage').textContent = data.error || 'Unknown error';
+                document.getElementById('extractBtn').disabled = false;
+            }
+        } catch (error) {
+            console.error('Polling error:', error);
+        }
+    }, 2000);
+}
+
+// ============================================================
+// LOAD RESULT
+// ============================================================
+async function loadResult() {
+    try {
+        const res = await fetch(`/api/extract/result/${taskId}`);
+        const data = await res.json();
+
+        if (data.success) {
+            resultData = data;
+            const outputFormat = document.getElementById('outputFormat').value;
+
+            let displayText = '';
+            let infoText = '';
+
+            if (outputFormat === 'tts_json') {
+                // TTS JSON format - បង្ហាញជា JSON
+                const ttsJson = data.segments.map(seg => ({
+                    text: seg.text
+                }));
+                displayText = JSON.stringify(ttsJson, null, 2);
+                infoText = `${ttsJson.length} segments, ${ttsJson.reduce((sum, seg) => sum + seg.text.length, 0)} characters`;
+            } else if (outputFormat === 'paragraph') {
+                displayText = data.paragraph_text || data.segments.map(s => s.text).join(' ');
+                infoText = `${data.segments?.length || 0} segments, ${displayText.length} characters`;
+            } else {
+                // Segments format
+                displayText = JSON.stringify(data.segments, null, 2);
+                infoText = `${data.segments?.length || 0} segments, ${data.segments?.reduce((sum, seg) => sum + seg.text.length, 0) || 0} characters`;
+            }
+
+            document.getElementById('resultBox').textContent = displayText;
+            document.getElementById('resultInfo').textContent = infoText;
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('progressSection').style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Failed to load result:', error);
+    }
+}
+
+// ============================================================
+// DOWNLOAD & COPY
+// ============================================================
+function downloadResult(type) {
+    if (!resultData) {
+        alert('No result to download.');
+        return;
+    }
+
+    const outputFormat = document.getElementById('outputFormat').value;
+    let content = '';
+    let filename = `extracted_${new Date().toISOString().slice(0,10)}`;
+
+    if (type === 'json') {
+        if (outputFormat === 'tts_json') {
+            content = JSON.stringify(resultData.segments.map(seg => ({ text: seg.text })), null, 2);
+        } else {
+            content = JSON.stringify(resultData.segments, null, 2);
+        }
+        filename += '.json';
+    } else {
+        // TXT
+        if (outputFormat === 'tts_json') {
+            content = resultData.segments.map(seg => seg.text).join('\n');
+        } else if (outputFormat === 'paragraph') {
+            content = resultData.paragraph_text || resultData.segments.map(s => s.text).join(' ');
+        } else {
+            content = resultData.segments.map(seg => `${seg.start.toFixed(2)}s - ${seg.end.toFixed(2)}s\n${seg.text}`).join('\n\n');
+        }
+        filename += '.txt';
+    }
+
+    const blob = new Blob([content], { type: type === 'json' ? 'application/json' : 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function copyResult() {
+    const text = document.getElementById('resultBox').textContent;
+    if (!text) {
+        alert('No result to copy.');
+        return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.btn-success');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-regular fa-check me-1"></i> Copied!';
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+        }, 2000);
+    }).catch(() => {
+        // Fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('Copied to clipboard!');
+    });
+}
+
+// ============================================================
+// AUTO UPDATE OUTPUT FORMAT INFO
+// ============================================================
+document.getElementById('outputFormat').addEventListener('change', function() {
+    const format = this.value;
+    const badge = document.querySelector('.format-badge');
+    const info = document.querySelector('.settings-box .text-muted.small');
+
+    if (format === 'tts_json') {
+        badge.textContent = 'TTS JSON';
+        badge.className = 'format-badge json';
+        info.textContent = 'Output format: [{"text": "..."}, {"text": "..."}]';
+    } else if (format === 'paragraph') {
+        badge.textContent = 'Paragraph';
+        badge.className = 'format-badge txt';
+        info.textContent = 'Output format: Single paragraph text';
+    } else {
+        badge.textContent = 'Segments';
+        badge.className = 'format-badge txt';
+        info.textContent = 'Output format: Segments with timestamps';
+    }
+});
+</script>
+<script src="/static/js/i18n.js"></script>
+</body>
+</html>
