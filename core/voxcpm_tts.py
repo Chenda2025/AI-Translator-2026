@@ -131,13 +131,13 @@ class VoxCPM2Engine:
             
             headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
             try:
-                resp = requests.get(health_url, headers=headers, timeout=0.5)
+                resp = requests.get(health_url, headers=headers, timeout=3.0)
                 if resp.status_code in [200, 404, 405]:
                     status["api_online"] = True
             except Exception:
                 # Quick fallback check on root or endpoint
                 try:
-                    resp = requests.get(self.endpoint, headers=headers, timeout=0.5)
+                    resp = requests.get(self.endpoint, headers=headers, timeout=3.0)
                     if resp.status_code in [200, 404, 405]:
                         status["api_online"] = True
                 except Exception:
@@ -196,7 +196,14 @@ class VoxCPM2Engine:
             payload["voice_prompt"] = voice_prompt
 
         if ref_audio_path and Path(ref_audio_path).exists():
-            payload["reference_audio"] = str(ref_audio_path)
+            import base64
+            ref_p = Path(ref_audio_path)
+            payload["reference_audio"] = str(ref_p)
+            try:
+                payload["reference_audio_b64"] = base64.b64encode(ref_p.read_bytes()).decode("ascii")
+                payload["reference_audio_ext"] = ref_p.suffix.lstrip(".") or "wav"
+            except Exception as b64_err:
+                self.log(f"Warning encoding reference audio: {b64_err}")
 
         headers = {
             "Content-Type": "application/json",
@@ -206,7 +213,7 @@ class VoxCPM2Engine:
 
         try:
             self.log(f"Calling API {self.endpoint} for text: '{text[:40]}...' (voice: {voice})")
-            resp = requests.post(self.endpoint, json=payload, headers=headers, timeout=(2.5, 30.0))
+            resp = requests.post(self.endpoint, json=payload, headers=headers, timeout=(5.0, 60.0))
             
             if resp.status_code == 200 and len(resp.content) > 1000:
                 target_file.parent.mkdir(parents=True, exist_ok=True)
