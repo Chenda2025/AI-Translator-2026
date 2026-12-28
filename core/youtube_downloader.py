@@ -66,15 +66,37 @@ DOWNLOAD_TIERS = [
 
 
 def find_cookie_file() -> Optional[str]:
-    """Find cookies.txt in workspace root or common directories if available."""
+    """
+    Find cookies.txt in workspace/config directories, or hydrate from
+    YOUTUBE_COOKIES_B64 / YOUTUBE_COOKIES environment variables (ideal for Coolify/Docker).
+    """
     candidates = [
-        Path("cookies.txt"),
         Path("config/cookies.txt"),
+        Path("cookies.txt"),
         Path("temp/cookies.txt"),
     ]
     for c in candidates:
         if c.exists() and c.is_file() and c.stat().st_size > 10:
             return str(c.resolve())
+
+    # Hydrate from environment variables (Coolify / DigitalOcean / Docker)
+    env_b64 = (os.environ.get("YOUTUBE_COOKIES_B64") or "").strip()
+    env_raw = (os.environ.get("YOUTUBE_COOKIES") or "").strip()
+    if env_b64 or env_raw:
+        try:
+            import base64
+            target = Path("temp/env_cookies.txt")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if env_b64:
+                decoded = base64.b64decode(env_b64).decode("utf-8", errors="ignore")
+                target.write_text(decoded, encoding="utf-8")
+            else:
+                target.write_text(env_raw, encoding="utf-8")
+            if target.exists() and target.stat().st_size > 10:
+                return str(target.resolve())
+        except Exception as e:
+            logger.warning(f"Failed to load YOUTUBE_COOKIES env var: {e}")
+
     return None
 
 

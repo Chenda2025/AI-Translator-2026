@@ -5171,6 +5171,34 @@ def health_check():
     return jsonify({"status": "ok", "service": "ai-video-pro"}), 200
 
 
+@app.route("/api/settings/youtube-cookies", methods=["GET", "POST"])
+def api_youtube_cookies():
+    """Check or upload Netscape cookies.txt to bypass YouTube datacenter IP bot checks on Coolify/VPS."""
+    from core.youtube_downloader import find_cookie_file
+
+    if request.method == "GET":
+        cf = find_cookie_file()
+        return jsonify({"configured": bool(cf), "path": Path(cf).name if cf else ""})
+
+    cookie_file = request.files.get("cookies_file")
+    raw_text = (request.form.get("cookies_text") or "").strip()
+    target = Path("config/cookies.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    if cookie_file and cookie_file.filename:
+        content = cookie_file.read().decode("utf-8", errors="ignore")
+    elif raw_text:
+        content = raw_text
+    else:
+        return jsonify({"success": False, "error": "Please select a cookies.txt file."}), 400
+
+    if len(content.strip()) < 20:
+        return jsonify({"success": False, "error": "Invalid or empty cookies.txt file."}), 400
+
+    target.write_text(content, encoding="utf-8")
+    return jsonify({"success": True, "configured": True, "message": "YouTube cookies.txt saved!"})
+
+
 @app.before_request
 def _optional_basic_auth():
     """Protect server with HTTP Basic Auth when APP_PASSWORD env var is set (Coolify/VPS)."""

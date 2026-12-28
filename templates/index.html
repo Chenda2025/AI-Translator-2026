@@ -1718,6 +1718,26 @@
                     </div>
                 </div>
 
+                <!-- YouTube Cookies (for Cloud / Coolify / DigitalOcean) -->
+                <div class="mb-3 p-3 rounded-3" style="background: #FFF7ED; border: 1px solid #FED7AA;">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small fw-bold" style="color: #9A3412;">
+                            <i class="fa-brands fa-youtube text-danger me-1"></i> YouTube Cookies (cookies.txt)
+                        </span>
+                        <span id="ytCookieStatusBadge" class="badge rounded-pill text-bg-light border" style="font-size: 10.5px;">Checking...</span>
+                    </div>
+                    <div class="text-muted mb-2" style="font-size: 11.5px;">
+                        Upload exported YouTube <code>cookies.txt</code> to fix "Sign in to confirm you're not a bot" on Cloud/VPS servers.
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input type="file" id="ytCookiesFileInput" class="form-control form-control-sm" accept=".txt">
+                        <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold text-nowrap" onclick="uploadYoutubeCookies()">
+                            <i class="fa-solid fa-upload me-1"></i> Upload
+                        </button>
+                    </div>
+                    <div id="ytCookieMsg" class="small mt-1" style="display:none;"></div>
+                </div>
+
                 <div id="testResultBox" style="display: none;" class="p-2 rounded mb-2 small" aria-live="polite"></div>
 
                 <button type="button" class="btn btn-sm btn-outline-info w-100 rounded-pill py-2 fw-semibold"
@@ -1738,6 +1758,53 @@
 
     <script src="/static/js/i18n.js"></script>
     <script>
+        async function loadYoutubeCookieStatus() {
+            const badge = document.getElementById('ytCookieStatusBadge');
+            if (!badge) return;
+            try {
+                const r = await fetch('/api/settings/youtube-cookies');
+                const d = await r.json();
+                if (d.configured) {
+                    badge.className = 'badge rounded-pill text-bg-success';
+                    badge.textContent = 'Configured';
+                } else {
+                    badge.className = 'badge rounded-pill text-bg-warning text-dark';
+                    badge.textContent = 'Not set';
+                }
+            } catch (_) {}
+        }
+
+        async function uploadYoutubeCookies() {
+            const input = document.getElementById('ytCookiesFileInput');
+            const msg = document.getElementById('ytCookieMsg');
+            if (!input || !input.files || !input.files[0]) {
+                msg.style.display = 'block';
+                msg.className = 'small mt-1 text-danger';
+                msg.textContent = 'Please select your cookies.txt file first.';
+                return;
+            }
+            const fd = new FormData();
+            fd.append('cookies_file', input.files[0]);
+            try {
+                const r = await fetch('/api/settings/youtube-cookies', { method: 'POST', body: fd });
+                const d = await r.json();
+                msg.style.display = 'block';
+                if (d.success) {
+                    msg.className = 'small mt-1 text-success fw-semibold';
+                    msg.textContent = '✅ YouTube cookies saved! You can download YouTube videos now.';
+                    loadYoutubeCookieStatus();
+                } else {
+                    msg.className = 'small mt-1 text-danger';
+                    msg.textContent = d.error || 'Upload failed.';
+                }
+            } catch (e) {
+                msg.style.display = 'block';
+                msg.className = 'small mt-1 text-danger';
+                msg.textContent = 'Error: ' + e.message;
+            }
+        }
+        loadYoutubeCookieStatus();
+
         // ============================================================
         // UNIFIED TOOL REGISTRY (All Available URLs)
         // ============================================================
