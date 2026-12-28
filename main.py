@@ -4696,14 +4696,26 @@ def translate_studio_page():
     return render_template("translate.html")
 
 
+@app.route("/api/translate/voxcpm-status")
+def translate_voxcpm_status():
+    """Return live VoxCPM 2 availability status for AI Video Translation UI"""
+    try:
+        return jsonify(get_voxcpm_engine().check_health())
+    except Exception as e:
+        return jsonify({"ready": False, "api_online": False, "local_installed": False, "message": str(e)})
+
+
 @app.route("/api/translate/start", methods=["POST"])
 def translate_start():
     """Start full auto AI Video Translation pipeline (Video/URL -> Transcribe -> Translate -> AI Dub -> Export MP4)"""
     video_file = request.files.get("video")
+    ref_audio_file = request.files.get("ref_audio")
     media_url = (request.form.get("media_url") or "").strip()
     source_lang = (request.form.get("source_lang") or "auto").strip()
     target_lang = (request.form.get("target_lang") or "km").strip()
     voice_gender = (request.form.get("voice_gender") or "auto").strip()
+    voice_age = (request.form.get("voice_age") or "auto").strip()
+    tts_engine = (request.form.get("tts_engine") or "edge-tts").strip()
     speaking_style = (request.form.get("speaking_style") or "natural").strip()
     try:
         speed = float(request.form.get("speed") or 1.0)
@@ -4716,7 +4728,15 @@ def translate_start():
 
     task_id = str(uuid.uuid4())
     saved_video_path = None
+    saved_ref_audio_path = None
     orig_title = "Translated Video"
+
+    if ref_audio_file and ref_audio_file.filename:
+        rext = Path(ref_audio_file.filename).suffix.lower()
+        if rext not in (".mp3", ".wav", ".m4a", ".ogg", ".flac"):
+            rext = ".wav"
+        saved_ref_audio_path = str(TRANSLATE_OUTPUT_FOLDER / f"ref_{task_id}{rext}")
+        ref_audio_file.save(saved_ref_audio_path)
 
     if video_file and video_file.filename:
         ext = Path(video_file.filename).suffix.lower()
@@ -4753,6 +4773,9 @@ def translate_start():
             speaking_style,
             studio_master,
             audio_mix_mode,
+            voice_age,
+            tts_engine,
+            saved_ref_audio_path,
         ),
         daemon=True,
     )
@@ -4774,6 +4797,9 @@ def _video_translation_worker(
     speaking_style: str = "natural",
     studio_master: bool = True,
     audio_mix_mode: str = "keep_bgm",
+    voice_age: str = "auto",
+    tts_engine: str = "edge-tts",
+    ref_audio_path: Optional[str] = None,
 ):
     from core.video_translator import (
         extract_audio_mp3,
@@ -4855,7 +4881,7 @@ def _video_translation_worker(
                 if ai_title and orig_title == "Translated Video":
                     title = ai_title
             except Exception as gem_err:
-                print(f"⚠️ Gemini translation failed ({gem_err}), falling back to Whisper + GoogleTranslator")
+                print(f"⚠️ Gemini translation failed ({gem_err}), falling back to Whisper + Batch Translator")
                 update(26, "Gemini busy — switching to local Whisper AI + Translator...", "translate")
                 detected_lang, _, segments = transcribe_and_translate_fallback(
                     audio_path=str(audio_tmp_path),
@@ -4863,6 +4889,10 @@ def _video_translation_worker(
                     target_lang=target_lang,
                     duration_sec=duration_sec,
                     progress_cb=lambda p, m: update(p, m, "translate"),
+                    speaking_style=speaking_style,
+                    client=client,
+                    model=default_model,
+                    generate_fn=generate_content_with_resilience,
                 )
         else:
             detected_lang, _, segments = transcribe_and_translate_fallback(
@@ -4871,12 +4901,15 @@ def _video_translation_worker(
                 target_lang=target_lang,
                 duration_sec=duration_sec,
                 progress_cb=lambda p, m: update(p, m, "translate"),
+                speaking_style=speaking_style,
             )
 
-        # Stage 3: AI Voice Dubbing
+        # Stage 3: AI Voice Dubbing (Edge TTS + Age Shaping or VoxCPM 2)
         dub_mp3_name = f"dub_{task_id}.mp3"
         dub_mp3_path = TRANSLATE_OUTPUT_FOLDER / dub_mp3_name
         update(56, "Generating AI dubbed voiceover...", "dub")
+        vox_engine = get_voxcpm_engine() if tts_engine == "voxcpm2" else None
+        effective_ref = ref_audio_path or (load_settings().get("voxcpm_ref_audio") or None)
         synthesize_dubbed_track(
             segments=segments,
             total_duration_sec=duration_sec,
@@ -4887,6 +4920,10 @@ def _video_translation_worker(
             progress_cb=lambda p, m: update(p, m, "dub"),
             speaking_style=speaking_style,
             studio_master=studio_master,
+            voice_age=voice_age,
+            tts_engine=tts_engine,
+            voxcpm_engine=vox_engine,
+            ref_audio_path=effective_ref,
         )
 
         # Stage 4: Subtitles + Final MP4 (original audio muted)
@@ -4915,6 +4952,9 @@ def _video_translation_worker(
             "detected_language": detected_lang,
             "target_lang": target_lang,
             "voice_gender": voice_gender,
+            "voice_age": voice_age,
+            "tts_engine": tts_engine,
+            "ref_audio_path": ref_audio_path,
             "speaking_style": speaking_style,
             "studio_master": studio_master,
             "audio_mix_mode": audio_mix_mode,
@@ -4990,6 +5030,9 @@ def translate_rerender():
 
     target_lang = data.get("target_lang") or meta.get("target_lang") or "km"
     voice_gender = data.get("voice_gender") or meta.get("voice_gender") or "auto"
+    voice_age = data.get("voice_age") or meta.get("voice_age") or "auto"
+    tts_engine = data.get("tts_engine") or meta.get("tts_engine") or "edge-tts"
+    ref_audio_path = meta.get("ref_audio_path") or (load_settings().get("voxcpm_ref_audio") or None)
     speaking_style = data.get("speaking_style") or meta.get("speaking_style") or "natural"
     try:
         speed = float(data.get("speed") or meta.get("speed") or 1.0)
@@ -5024,6 +5067,7 @@ def translate_rerender():
             duration_sec = float(meta.get("duration_sec") or 0)
             dub_mp3_name = f"dub_{task_id}.mp3"
             dub_mp3_path = TRANSLATE_OUTPUT_FOLDER / dub_mp3_name
+            vox_engine = get_voxcpm_engine() if tts_engine == "voxcpm2" else None
             synthesize_dubbed_track(
                 segments=segments,
                 total_duration_sec=duration_sec,
@@ -5034,6 +5078,10 @@ def translate_rerender():
                 progress_cb=lambda p, m: update(p, m, "dub"),
                 speaking_style=speaking_style,
                 studio_master=studio_master,
+                voice_age=voice_age,
+                tts_engine=tts_engine,
+                voxcpm_engine=vox_engine,
+                ref_audio_path=ref_audio_path,
             )
 
             srt_name = f"sub_{task_id}.srt"
@@ -5058,6 +5106,8 @@ def translate_rerender():
             meta["segments"] = segments
             meta["target_lang"] = target_lang
             meta["voice_gender"] = voice_gender
+            meta["voice_age"] = voice_age
+            meta["tts_engine"] = tts_engine
             meta["speaking_style"] = speaking_style
             meta["studio_master"] = studio_master
             meta["audio_mix_mode"] = audio_mix_mode

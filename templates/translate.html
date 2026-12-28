@@ -452,6 +452,46 @@
             color: #BE185D;
         }
 
+        .seg-age-btn {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .seg-age-btn.is-child {
+            background: #FEF9C3;
+            border-color: #FDE047;
+            color: #A16207;
+        }
+
+        .seg-age-btn.is-elder {
+            background: #F3E8FF;
+            border-color: #D8B4FE;
+            color: #7E22CE;
+        }
+
+        .voxcpm-clone-box {
+            display: none;
+            margin-block-start: 0.75rem;
+            padding: 0.72rem 0.85rem;
+            border-radius: 12px;
+            background: #F8FAFC;
+            border: 1px dashed #CBD5E1;
+        }
+
+        .voxcpm-clone-box.show {
+            display: block;
+        }
+
         .toggle-card {
             display: flex;
             align-items: center;
@@ -1037,8 +1077,8 @@
                         </div>
                     </div>
 
-                    <!-- AI Voice (Auto Multi-Speaker / Female / Male) & Background Sound Mode -->
-                    <div class="config-grid">
+                    <!-- AI Voice (Auto Multi-Speaker / Female / Male) & Voice Age -->
+                    <div class="config-grid mb-3">
                         <div>
                             <span class="field-label" data-i18n="tr.voice_label">AI Voice (Multi-Speaker)</span>
                             <input type="hidden" id="voiceGender" value="auto">
@@ -1056,6 +1096,27 @@
                         </div>
 
                         <div>
+                            <label for="voiceAge" class="field-label" data-i18n="tr.age_label">Voice Age (Child / Adult / Elder)</label>
+                            <select class="form-select" id="voiceAge" onchange="updateSummaryChips()">
+                                <option value="auto" selected data-i18n="tr.age.auto">Auto Detect Age (Child / Adult / Elder)</option>
+                                <option value="child" data-i18n="tr.age.child">Child / Young (ក្មេង)</option>
+                                <option value="adult" data-i18n="tr.age.adult">Adult (ពេញវ័យ)</option>
+                                <option value="elder" data-i18n="tr.age.elder">Elder / Mature (ចាស់)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Voice Engine & Background Sound Mode -->
+                    <div class="config-grid">
+                        <div>
+                            <label for="ttsEngine" class="field-label" data-i18n="tr.engine_label">Voice Engine</label>
+                            <select class="form-select" id="ttsEngine" onchange="onTtsEngineChange()">
+                                <option value="edge-tts" selected data-i18n="tr.engine.edge">Edge TTS (Fast + Age Shaping)</option>
+                                <option value="voxcpm2" data-i18n="tr.engine.voxcpm">VoxCPM 2 (Human-like / Voice Clone)</option>
+                            </select>
+                        </div>
+
+                        <div>
                             <label for="audioMixMode" class="field-label" data-i18n="tr.audio_mix_label">Background Sound</label>
                             <select class="form-select" id="audioMixMode" onchange="updateSummaryChips()">
                                 <option value="keep_bgm" selected data-i18n="tr.mix.keep_bgm">Keep BGM &amp; SFX (Replace Speaker)</option>
@@ -1063,6 +1124,18 @@
                                 <option value="mute_original" data-i18n="tr.mix.mute_original">Mute Original (Voice Only)</option>
                             </select>
                         </div>
+                    </div>
+
+                    <!-- Optional VoxCPM 2 Status + Reference Voice Clone Upload -->
+                    <div class="voxcpm-clone-box" id="voxcpmCloneBox">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+                            <span class="small fw-bold text-dark">
+                                <i class="fa-solid fa-wave-square text-primary me-1"></i>
+                                <span data-i18n="tr.voxcpm_clone_title">VoxCPM 2 Voice Clone Sample (Optional, 15–30s)</span>
+                            </span>
+                            <span class="badge rounded-pill text-bg-light border" id="voxcpmStatusPill" style="font-size:0.7rem;">Checking...</span>
+                        </div>
+                        <input type="file" class="form-control form-control-sm" id="refAudioInput" accept="audio/*">
                     </div>
 
                     <!-- Audio Mastering & Subtitle Export Options -->
@@ -1350,6 +1423,35 @@
             updateSummaryChips();
         }
 
+        function onTtsEngineChange() {
+            const eng = document.getElementById('ttsEngine').value;
+            const box = document.getElementById('voxcpmCloneBox');
+            box.classList.toggle('show', eng === 'voxcpm2');
+            if (eng === 'voxcpm2') {
+                checkVoxcpmStatus();
+            }
+            updateSummaryChips();
+        }
+
+        async function checkVoxcpmStatus() {
+            const pill = document.getElementById('voxcpmStatusPill');
+            if (!pill) return;
+            try {
+                const res = await fetch('/api/translate/voxcpm-status');
+                const data = await res.json();
+                if (data.ready) {
+                    pill.className = 'badge rounded-pill text-bg-success';
+                    pill.textContent = 'VoxCPM 2 Online';
+                } else {
+                    pill.className = 'badge rounded-pill text-bg-warning text-dark';
+                    pill.textContent = 'Offline (Auto Fallback → Edge TTS)';
+                }
+            } catch (_) {
+                pill.className = 'badge rounded-pill text-bg-secondary';
+                pill.textContent = 'Offline (Auto Fallback)';
+            }
+        }
+
         function updateSummaryChips() {
             const isKm = window.AppI18n && window.AppI18n.getLang() === 'km';
             const langNames = isKm
@@ -1455,12 +1557,18 @@
             formData.append('source_lang', document.getElementById('sourceLang').value);
             formData.append('target_lang', document.getElementById('targetLang').value);
             formData.append('voice_gender', document.getElementById('voiceGender').value);
+            formData.append('voice_age', document.getElementById('voiceAge').value);
+            formData.append('tts_engine', document.getElementById('ttsEngine').value);
             formData.append('speaking_style', document.getElementById('speakingStyle').value);
             formData.append('audio_mix_mode', document.getElementById('audioMixMode').value);
             formData.append('speed', document.getElementById('dubSpeed').value);
             formData.append('studio_master', document.getElementById('studioMasterToggle').checked ? 'true' : 'false');
             formData.append('burn_subtitles', document.getElementById('burnSubtitlesToggle').checked ? 'true' : 'false');
             formData.append('dual_subtitles', document.getElementById('dualSubtitlesToggle').checked ? 'true' : 'false');
+            const refInput = document.getElementById('refAudioInput');
+            if (refInput && refInput.files && refInput.files[0]) {
+                formData.append('ref_audio', refInput.files[0]);
+            }
 
             document.getElementById('inputPanel').style.display = 'none';
             document.getElementById('resultBox').style.display = 'none';
@@ -1583,18 +1691,28 @@
                 const spk = (seg.speaker || 'female').toLowerCase() === 'male' ? 'male' : 'female';
                 const spkLabel = isKm ? (spk === 'male' ? 'ប្រុស' : 'ស្រី') : (spk === 'male' ? 'Male' : 'Female');
                 const spkIcon = spk === 'male' ? 'fa-mars' : 'fa-venus';
+                const age = (seg.age || 'adult').toLowerCase();
+                const ageLabel = isKm
+                    ? (age === 'child' ? 'ក្មេង' : age === 'elder' ? 'ចាស់' : 'ពេញវ័យ')
+                    : (age === 'child' ? 'Child' : age === 'elder' ? 'Elder' : 'Adult');
+                const ageCls = age === 'child' ? 'is-child' : (age === 'elder' ? 'is-elder' : '');
                 return `
                 <div class="seg-card" id="seg-card-${idx}">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge bg-dark rounded-pill" style="font-size: 11px;">#${idx + 1}</span>
                             <button type="button" class="seg-time-btn" onclick="seekVideo(${seg.start})">
                                 <i class="fa-solid fa-play me-1 text-primary"></i>${formatTime(seg.start)} → ${formatTime(seg.end)}
                             </button>
                         </div>
-                        <button type="button" class="seg-speaker-btn ${spk === 'male' ? 'is-male' : 'is-female'}" onclick="toggleSegmentSpeaker(${idx})" title="Switch speaker voice">
-                            <i class="fa-solid ${spkIcon}"></i> ${spkLabel}
-                        </button>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="seg-speaker-btn ${spk === 'male' ? 'is-male' : 'is-female'}" onclick="toggleSegmentSpeaker(${idx})" title="Switch speaker gender">
+                                <i class="fa-solid ${spkIcon}"></i> ${spkLabel}
+                            </button>
+                            <button type="button" class="seg-age-btn ${ageCls}" onclick="cycleSegmentAge(${idx})" title="Switch voice age (Child / Adult / Elder)">
+                                <i class="fa-solid fa-user-clock"></i> ${ageLabel}
+                            </button>
+                        </div>
                     </div>
                     ${seg.source_text ? `<div class="seg-source-text">${escapeHtml(seg.source_text)}</div>` : ''}
                     <input type="text" class="seg-translate-input" value="${escapeHtml(seg.translated_text || '')}" oninput="updateSegmentText(${idx}, this.value)">
@@ -1607,6 +1725,14 @@
             if (!currentSegments[idx]) return;
             const cur = (currentSegments[idx].speaker || 'female').toLowerCase();
             currentSegments[idx].speaker = cur === 'male' ? 'female' : 'male';
+            renderSegmentsEditor();
+        }
+
+        function cycleSegmentAge(idx) {
+            if (!currentSegments[idx]) return;
+            const order = ['child', 'adult', 'elder'];
+            const cur = (currentSegments[idx].age || 'adult').toLowerCase();
+            currentSegments[idx].age = order[(order.indexOf(cur) + 1) % order.length];
             renderSegmentsEditor();
         }
 
@@ -1649,6 +1775,8 @@
                         segments: currentSegments,
                         target_lang: document.getElementById('targetLang').value,
                         voice_gender: document.getElementById('voiceGender').value,
+                        voice_age: document.getElementById('voiceAge').value,
+                        tts_engine: document.getElementById('ttsEngine').value,
                         speaking_style: document.getElementById('speakingStyle').value,
                         audio_mix_mode: document.getElementById('audioMixMode').value,
                         speed: parseFloat(document.getElementById('dubSpeed').value || '1.0'),
