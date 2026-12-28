@@ -247,14 +247,14 @@ def get_ydl_options(
     if clients:
         opts["extractor_args"] = {"youtube": {"player_client": clients}}
 
-    # Enable Node.js / Deno JS runtime + EJS solver for YouTube n-challenge / signature solving
+    # Enable Deno / Node.js JS runtime + EJS solver for YouTube n-challenge / signature solving
     js_runtimes: Dict[str, Any] = {}
+    deno_bin = shutil.which("deno") or ("/usr/local/bin/deno" if os.path.exists("/usr/local/bin/deno") else None)
     node_bin = shutil.which("node") or ("/usr/local/bin/node" if os.path.exists("/usr/local/bin/node") else None) or ("/opt/homebrew/bin/node" if os.path.exists("/opt/homebrew/bin/node") else None)
-    deno_bin = shutil.which("deno")
-    if node_bin:
-        js_runtimes["node"] = {"path": node_bin}
     if deno_bin:
         js_runtimes["deno"] = {"path": deno_bin}
+    if node_bin:
+        js_runtimes["node"] = {"path": node_bin}
     if js_runtimes:
         opts["js_runtimes"] = js_runtimes
         opts["remote_components"] = ["ejs:github"]
@@ -288,6 +288,10 @@ def extract_video_info(url: str, cookiefile: Optional[str] = None) -> Dict[str, 
     for tier_idx in range(len(DOWNLOAD_TIERS)):
         opts = get_ydl_options(tier_idx=tier_idx, cookiefile=cookiefile)
         opts["extract_flat"] = False
+        opts["skip_download"] = True
+        # Never fail metadata lookup due to format selector mismatch
+        opts.pop("format", None)
+        opts.pop("format_sort", None)
 
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:

@@ -8,16 +8,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # System dependencies:
 # - ffmpeg: video/audio muxing, BGM preservation, subtitle burn-in
-# - nodejs: required by yt-dlp EJS challenge solver for YouTube downloads
+# - deno (official yt-dlp JS runtime, >=20 compatible) + unzip: solves YouTube JS challenges reliably on Linux
 # - fonts-noto-core + fontconfig: crisp Khmer Unicode subtitle rendering on Linux
 # - curl: container healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
-    nodejs \
+    unzip \
     fonts-noto-core \
     fontconfig \
     curl \
     ca-certificates \
+    && curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh \
     && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
