@@ -1262,59 +1262,194 @@
         /* ===== NATIVE SETTINGS DIALOG ===== */
         dialog.settings-dialog {
             padding: 0;
-            border: 0;
-            border-radius: 22px;
-            inline-size: min(520px, calc(100dvw - 2rem));
-            max-block-size: calc(100dvh - 2rem);
-            background: var(--surface);
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            inline-size: min(500px, calc(100dvw - 2rem));
+            max-block-size: min(90dvh, 640px);
+            background: #FFFFFF;
             color: var(--text);
-            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
             overflow: hidden;
             margin: auto;
         }
 
         dialog.settings-dialog::backdrop {
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.5);
             backdrop-filter: blur(4px);
         }
 
         .dialog-shell {
             display: flex;
             flex-direction: column;
-            max-block-size: calc(100dvh - 2rem);
+            max-block-size: min(90dvh, 640px);
         }
 
         .dialog-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1.2rem 1.5rem;
+            padding: 0.9rem 1.25rem;
             border-block-end: 1px solid #F1F5F9;
+            background: #FFFFFF;
         }
 
         .dialog-head h2 {
             margin: 0;
-            font-size: 1rem;
+            font-size: 0.96rem;
             font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.55rem;
+            color: #0F172A;
+        }
+
+        .dialog-head-icon {
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 9px;
+            display: inline-grid;
+            place-items: center;
+            background: #EEF2FF;
+            color: #4F46E5;
+            font-size: 0.85rem;
         }
 
         .dialog-body {
-            padding: 1.4rem 1.5rem;
+            padding: 1rem 1.25rem;
             overflow-y: auto;
             overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background: #F8FAFC;
+        }
+
+        .settings-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 13px;
+            padding: 0.85rem 1rem;
+        }
+
+        .settings-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-block-end: 0.65rem;
+        }
+
+        .settings-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        .settings-card-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .settings-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #334155;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .settings-mini-btn:hover:not(:disabled) {
+            background: #EEF2FF;
+            border-color: #6366F1;
+            color: #4F46E5;
+        }
+
+        .settings-mini-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .settings-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #64748B;
+            margin-block-end: 0.25rem;
+        }
+
+        .settings-input,
+        .settings-select {
+            font-size: 0.82rem !important;
+            border-radius: 9px !important;
+            border-color: #CBD5E1 !important;
+            padding: 0.42rem 0.7rem !important;
+            background-color: #FFFFFF !important;
+        }
+
+        .settings-input:focus,
+        .settings-select:focus {
+            border-color: #6366F1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+        }
+
+        .settings-status-pill {
+            font-size: 0.69rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            line-height: 1.2;
+        }
+
+        .settings-status-pill.is-online {
+            background: #DCFCE7;
+            color: #15803D;
+        }
+
+        .settings-status-pill.is-warn {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+
+        .settings-status-pill.is-neutral {
+            background: #F1F5F9;
+            color: #64748B;
+        }
+
+        .settings-feedback {
+            display: none;
+            margin-block-start: 0.55rem;
+            padding: 0.45rem 0.65rem;
+            border-radius: 9px;
+            font-size: 0.76rem;
+            line-height: 1.4;
         }
 
         .dialog-foot {
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             gap: 0.6rem;
-            padding: 1rem 1.5rem;
-            border-block-start: 1px solid #F1F5F9;
-            background: #F8FAFC;
+            padding: 0.8rem 1.25rem;
+            border-block-start: 1px solid #E2E8F0;
+            background: #FFFFFF;
+        }
+
+        .dialog-foot-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-inline-start: auto;
         }
 
         /* ===== MOBILE DRAWER (<= 991px) ===== */
@@ -1630,128 +1765,109 @@
         <div class="dialog-shell">
             <div class="dialog-head">
                 <h2 id="settingsDialogTitle">
-                    <i class="fa-solid fa-gear text-primary" aria-hidden="true"></i>
-                    <span data-i18n="settings.title">System Settings &amp; Gemini Version</span>
+                    <span class="dialog-head-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+                    <span data-i18n="settings.title">System Settings</span>
                 </h2>
                 <button type="button" class="btn-close" id="closeSettingsTopBtn" aria-label="Close settings"></button>
             </div>
 
             <div class="dialog-body">
-                <div class="mb-3">
-                    <label for="modalApiKey" class="form-label small fw-bold text-secondary" data-i18n="settings.api_key">Gemini API Key</label>
-                    <div class="input-group">
-                        <input type="password" class="form-control" id="modalApiKey" placeholder="Enter Gemini API Key" data-i18n-placeholder="settings.api_key_placeholder"
-                            autocomplete="off" style="border-radius: 10px 0 0 10px; font-size: 13.5px;">
-                        <button class="btn btn-outline-secondary" type="button" onclick="toggleApiKeyVisibility()"
-                            aria-label="Toggle API key visibility" style="border-radius: 0 10px 10px 0;">
-                            <i class="fa-regular fa-eye" id="toggleApiKeyIcon" aria-hidden="true"></i>
+                <!-- 1. Gemini AI -->
+                <section class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-card-title">
+                            <i class="fa-solid fa-sparkles text-primary" aria-hidden="true"></i>
+                            <span>Gemini AI</span>
+                        </span>
+                        <button type="button" class="settings-mini-btn" id="testBtn" onclick="testGeminiConnection()">
+                            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                            <span data-i18n="settings.test_gemini">Test</span>
                         </button>
                     </div>
-                    <div class="form-text small" style="font-size: 11.5px;" data-i18n="settings.api_key_hint">Saved securely in local config.json.
-                    </div>
-                </div>
 
-                <div class="mb-3">
-                    <label for="modalGeminiModel" class="form-label small fw-bold text-secondary" data-i18n="settings.model_label">Gemini Model Version (Default)</label>
-                    <select class="form-select" id="modalGeminiModel" style="border-radius: 10px; font-size: 13.5px;">
-                        <option value="gemini-3.6-flash">Gemini 3.6 Flash (លឿនបំផុត &amp; ឆ្លាតវៃ - Recommended)
-                        </option>
-                        <option value="gemini-3.5-flash">Gemini 3.5 Flash (លឿន &amp; មានស្ថិរភាព)</option>
-                        <option value="gemini-3.7-flash">Gemini 3.7 Flash (Advanced Reasoning)</option>
-                        <option value="gemini-3.6-pro">Gemini 3.6 Pro (ការគិតស៊ីជម្រៅ)</option>
-                        <option value="gemini-3.5-pro">Gemini 3.5 Pro (វិភាគស៊ីជម្រៅ)</option>
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                        <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-                        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="modalDefaultVoice" class="form-label small fw-bold text-secondary">សំឡេងអ្នកអានសម្រាយរឿង
-                        (Default Narrator Voice)</label>
-                    <select class="form-select" id="modalDefaultVoice" style="border-radius: 10px; font-size: 13.5px;">
-                        <option value="voxcpm-narration">✨ VoxCPM 2 - សម្រាយរឿងភាពយន្ត (Cinematic Pro)</option>
-                        <option value="voxcpm-male">✨ VoxCPM 2 - ប្រុសធម្មជាតិ (Ultra Male Pro)</option>
-                        <option value="voxcpm-female">✨ VoxCPM 2 - ស្រីស្រទន់ (Ultra Female Pro)</option>
-                        <option value="female-narration">Edge TTS - ស្រីសម្រាយរឿង (Sreymom - Fast)</option>
-                        <option value="male-narration">Edge TTS - ប្រុសសម្រាយរឿង (Piseth - Fast)</option>
-                    </select>
-                </div>
-
-                <div class="p-3 mb-3 rounded"
-                    style="background: rgba(99, 102, 241, 0.06); border: 1px dashed rgba(99, 102, 241, 0.3);">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold small text-primary"><i class="fa-solid fa-wand-magic-sparkles me-1"
-                                aria-hidden="true"></i>VoxCPM 2 AI Speech Server</span>
-                        <span
-                            class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25"
-                            id="voxcpmStatusBadge">API Ready</span>
-                    </div>
                     <div class="mb-2">
-                        <label for="modalVoxcpmEndpoint" class="form-label small text-secondary fw-semibold mb-1"
-                            style="font-size: 11.5px;">VoxCPM 2 API Endpoint (vLLM / Server)</label>
-                        <input type="text" class="form-control form-control-sm" id="modalVoxcpmEndpoint"
-                            value="http://localhost:8000/v1/audio/speech"
-                            placeholder="http://localhost:8000/v1/audio/speech"
-                            style="border-radius: 8px; font-size: 13px;">
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label for="modalVoxcpmMode" class="form-label small text-secondary fw-semibold mb-1"
-                                style="font-size: 11.5px;">Execution Mode</label>
-                            <select class="form-select form-select-sm" id="modalVoxcpmMode"
-                                style="border-radius: 8px; font-size: 13px;">
-                                <option value="api" selected>API Server (Fast / vLLM)</option>
-                                <option value="local">Local Python Module</option>
-                            </select>
-                        </div>
-                        <div class="col-6 d-flex align-items-end">
-                            <button type="button" class="btn btn-sm btn-outline-primary w-100" id="testVoxcpmBtn"
-                                onclick="testVoxcpmAudio()" style="border-radius: 8px;">
-                                <i class="fa-solid fa-play me-1" aria-hidden="true"></i> តេស្តសំឡេង AI
+                        <label for="modalApiKey" class="settings-label" data-i18n="settings.api_key">Gemini API Key</label>
+                        <div class="input-group input-group-sm">
+                            <input type="password" class="form-control settings-input" id="modalApiKey"
+                                placeholder="AIza..." data-i18n-placeholder="settings.api_key_placeholder"
+                                autocomplete="off" style="border-radius: 9px 0 0 9px !important;">
+                            <button class="btn btn-outline-secondary" type="button" onclick="toggleApiKeyVisibility()"
+                                aria-label="Toggle API key visibility"
+                                style="border-radius: 0 9px 9px 0; border-color: #CBD5E1;">
+                                <i class="fa-regular fa-eye" id="toggleApiKeyIcon" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
-                    <div id="voxcpmTestBox" style="display: none;" class="mt-2 p-2 rounded small" aria-live="polite">
-                    </div>
-                </div>
 
-                <!-- YouTube Cookies (for Cloud / Coolify / DigitalOcean) -->
-                <div class="mb-3 p-3 rounded-3" style="background: #FFF7ED; border: 1px solid #FED7AA;">
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="small fw-bold" style="color: #9A3412;">
-                            <i class="fa-brands fa-youtube text-danger me-1"></i> YouTube Cookies (cookies.txt)
+                    <div>
+                        <label for="modalGeminiModel" class="settings-label" data-i18n="settings.model_label">Gemini Model</label>
+                        <select class="form-select form-select-sm settings-select" id="modalGeminiModel">
+                            <option value="gemini-3.6-flash">Gemini 3.6 Flash (Recommended)</option>
+                            <option value="gemini-3.5-flash">Gemini 3.5 Flash (Fast &amp; Stable)</option>
+                            <option value="gemini-3.7-flash">Gemini 3.7 Flash (Advanced)</option>
+                            <option value="gemini-3.6-pro">Gemini 3.6 Pro (Deep Reasoning)</option>
+                        </select>
+                    </div>
+
+                    <div id="testResultBox" class="settings-feedback" aria-live="polite"></div>
+                </section>
+
+                <!-- 2. VoxCPM 2 GPU Voice Server -->
+                <section class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-card-title">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #7C3AED;" aria-hidden="true"></i>
+                            <span>VoxCPM 2 Voice Server</span>
                         </span>
-                        <span id="ytCookieStatusBadge" class="badge rounded-pill text-bg-light border" style="font-size: 10.5px;">Checking...</span>
+                        <div class="settings-card-actions">
+                            <span class="settings-status-pill is-neutral" id="voxcpmStatusBadge">Checking...</span>
+                            <button type="button" class="settings-mini-btn" id="testVoxcpmBtn" onclick="testVoxcpmAudio()">
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                                <span data-i18n="settings.test_voice">Test</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="text-muted mb-2" style="font-size: 11.5px;">
-                        Upload exported YouTube <code>cookies.txt</code> to fix "Sign in to confirm you're not a bot" on Cloud/VPS servers.
+
+                    <div>
+                        <label for="modalVoxcpmEndpoint" class="settings-label">API Endpoint URL</label>
+                        <input type="url" class="form-control form-control-sm settings-input" id="modalVoxcpmEndpoint"
+                            placeholder="https://...trycloudflare.com/.../v1/audio/speech" autocomplete="off">
                     </div>
+
+                    <div id="voxcpmTestBox" class="settings-feedback" aria-live="polite"></div>
+                </section>
+
+                <!-- 3. YouTube Cookies -->
+                <section class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-card-title">
+                            <i class="fa-brands fa-youtube text-danger" aria-hidden="true"></i>
+                            <span>YouTube Cookies</span>
+                        </span>
+                        <span id="ytCookieStatusBadge" class="settings-status-pill is-neutral">Checking...</span>
+                    </div>
+
                     <div class="d-flex gap-2 align-items-center">
-                        <input type="file" id="ytCookiesFileInput" class="form-control form-control-sm" accept=".txt">
-                        <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold text-nowrap" onclick="uploadYoutubeCookies()">
-                            <i class="fa-solid fa-upload me-1"></i> Upload
+                        <input type="file" id="ytCookiesFileInput" class="form-control form-control-sm settings-input" accept=".txt">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold text-nowrap"
+                            style="font-size: 0.78rem; padding-block: 0.38rem;" onclick="uploadYoutubeCookies()">
+                            <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>Upload
                         </button>
                     </div>
-                    <div id="ytCookieMsg" class="small mt-1" style="display:none;"></div>
-                </div>
-
-                <div id="testResultBox" style="display: none;" class="p-2 rounded mb-2 small" aria-live="polite"></div>
-
-                <button type="button" class="btn btn-sm btn-outline-info w-100 rounded-pill py-2 fw-semibold"
-                    id="testBtn" onclick="testGeminiConnection()">
-                    <i class="fa-solid fa-vial me-1" aria-hidden="true"></i> ធ្វើតេស្តសាកល្បង Gemini Connection
-                </button>
+                    <div id="ytCookieMsg" class="settings-feedback" aria-live="polite"></div>
+                </section>
             </div>
 
             <div class="dialog-foot">
-                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3"
-                    id="cancelSettingsBtn" data-i18n="settings.cancel">Cancel</button>
-                <button type="button" class="btn btn-sm btn-primary rounded-pill px-4" onclick="saveModalSettings()">
-                    <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i> <span data-i18n="settings.save">Save Settings</span>
-                </button>
+                <span id="settingsSaveFeedback" class="small fw-semibold text-success" style="display: none;"></span>
+                <div class="dialog-foot-actions">
+                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold"
+                        id="cancelSettingsBtn" data-i18n="settings.cancel">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold"
+                        id="saveSettingsBtn" onclick="saveModalSettings()">
+                        <i class="fa-solid fa-check me-1" aria-hidden="true"></i><span data-i18n="settings.save">Save</span>
+                    </button>
+                </div>
             </div>
         </div>
     </dialog>
@@ -1765,10 +1881,10 @@
                 const r = await fetch('/api/settings/youtube-cookies');
                 const d = await r.json();
                 if (d.configured) {
-                    badge.className = 'badge rounded-pill text-bg-success';
+                    badge.className = 'settings-status-pill is-online';
                     badge.textContent = 'Configured';
                 } else {
-                    badge.className = 'badge rounded-pill text-bg-warning text-dark';
+                    badge.className = 'settings-status-pill is-warn';
                     badge.textContent = 'Not set';
                 }
             } catch (_) {}
@@ -1779,7 +1895,7 @@
             const msg = document.getElementById('ytCookieMsg');
             if (!input || !input.files || !input.files[0]) {
                 msg.style.display = 'block';
-                msg.className = 'small mt-1 text-danger';
+                msg.className = 'settings-feedback bg-danger bg-opacity-10 text-danger';
                 msg.textContent = 'Please select your cookies.txt file first.';
                 return;
             }
@@ -1790,16 +1906,16 @@
                 const d = await r.json();
                 msg.style.display = 'block';
                 if (d.success) {
-                    msg.className = 'small mt-1 text-success fw-semibold';
-                    msg.textContent = '✅ YouTube cookies saved! You can download YouTube videos now.';
+                    msg.className = 'settings-feedback bg-success bg-opacity-10 text-success fw-semibold';
+                    msg.textContent = 'YouTube cookies saved successfully.';
                     loadYoutubeCookieStatus();
                 } else {
-                    msg.className = 'small mt-1 text-danger';
+                    msg.className = 'settings-feedback bg-danger bg-opacity-10 text-danger';
                     msg.textContent = d.error || 'Upload failed.';
                 }
             } catch (e) {
                 msg.style.display = 'block';
-                msg.className = 'small mt-1 text-danger';
+                msg.className = 'settings-feedback bg-danger bg-opacity-10 text-danger';
                 msg.textContent = 'Error: ' + e.message;
             }
         }
@@ -2294,40 +2410,52 @@
                 const data = await res.json();
                 if (data.gemini_model) {
                     const sel = document.getElementById('modalGeminiModel');
-                    if (sel) sel.value = data.gemini_model;
-                    document.getElementById('sidebarGeminiModel').textContent = data.gemini_model;
+                    if (sel) {
+                        if (![...sel.options].some(o => o.value === data.gemini_model)) {
+                            const opt = document.createElement('option');
+                            opt.value = data.gemini_model;
+                            opt.textContent = data.gemini_model;
+                            sel.appendChild(opt);
+                        }
+                        sel.value = data.gemini_model;
+                    }
+                    const sidebarModel = document.getElementById('sidebarGeminiModel');
+                    if (sidebarModel) sidebarModel.textContent = data.gemini_model;
                 } else {
-                    document.getElementById('sidebarGeminiModel').textContent = 'Not configured';
+                    const sidebarModel = document.getElementById('sidebarGeminiModel');
+                    if (sidebarModel) sidebarModel.textContent = 'Not configured';
                 }
                 if (data.gemini_api_key) {
-                    document.getElementById('modalApiKey').value = data.gemini_api_key;
-                }
-                if (data.default_narrator_voice) {
-                    document.getElementById('modalDefaultVoice').value = data.default_narrator_voice;
+                    const keyEl = document.getElementById('modalApiKey');
+                    if (keyEl) keyEl.value = data.gemini_api_key;
                 }
                 if (data.voxcpm_endpoint) {
-                    document.getElementById('modalVoxcpmEndpoint').value = data.voxcpm_endpoint;
-                }
-                if (data.voxcpm_mode) {
-                    document.getElementById('modalVoxcpmMode').value = data.voxcpm_mode;
+                    const epEl = document.getElementById('modalVoxcpmEndpoint');
+                    if (epEl) epEl.value = data.voxcpm_endpoint;
                 }
                 if (data.voxcpm_status) {
                     const badge = document.getElementById('voxcpmStatusBadge');
-                    badge.className = data.voxcpm_status.ready
-                        ? 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-25'
-                        : 'badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
-                    badge.textContent = data.voxcpm_status.ready ? 'VoxCPM 2 Online' : 'Auto Fallback (Edge TTS)';
+                    if (badge) {
+                        badge.className = data.voxcpm_status.ready
+                            ? 'settings-status-pill is-online'
+                            : 'settings-status-pill is-warn';
+                        badge.textContent = data.voxcpm_status.ready ? 'Online' : 'Offline';
+                    }
                 }
             } catch (e) {
                 console.error('Failed to load settings:', e);
-                document.getElementById('sidebarGeminiModel').textContent = 'Offline';
+                const sidebarModel = document.getElementById('sidebarGeminiModel');
+                if (sidebarModel) sidebarModel.textContent = 'Offline';
             }
         }
 
         function openSettingsModal() {
             loadGlobalSettings();
-            document.getElementById('testResultBox').style.display = 'none';
-            document.getElementById('voxcpmTestBox').style.display = 'none';
+            loadYoutubeCookieStatus();
+            ['testResultBox', 'voxcpmTestBox', 'ytCookieMsg', 'settingsSaveFeedback'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
             if (!settingsDialog.open) {
                 settingsDialog.showModal();
             }
@@ -2363,12 +2491,11 @@
         async function testVoxcpmAudio() {
             const btn = document.getElementById('testVoxcpmBtn');
             const box = document.getElementById('voxcpmTestBox');
+            const badge = document.getElementById('voxcpmStatusBadge');
             const endpoint = document.getElementById('modalVoxcpmEndpoint').value.trim();
-            const mode = document.getElementById('modalVoxcpmMode').value;
-            const voice = document.getElementById('modalDefaultVoice').value;
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងតេស្ត...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testing...';
             box.style.display = 'none';
 
             try {
@@ -2377,31 +2504,39 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         voxcpm_endpoint: endpoint,
-                        voxcpm_mode: mode,
-                        voice: voice,
-                        text: "សួស្តី! នេះជាសំឡេង VoxCPM 2 AI សម្រាប់បញ្ជូលសំឡេង និងសម្រាយរឿងបែបធម្មជាតិ។"
+                        voxcpm_mode: 'api',
+                        voice: 'voxcpm-narration',
+                        text: "សួស្តី! នេះជាសំឡេង VoxCPM 2 AI។"
                     })
                 });
                 const data = await res.json();
                 box.style.display = 'block';
 
                 if (data.success) {
-                    box.className = 'mt-2 p-2 rounded small bg-success bg-opacity-10 text-success border border-success border-opacity-25';
+                    if (badge) {
+                        badge.className = 'settings-status-pill is-online';
+                        badge.textContent = 'Online';
+                    }
+                    box.className = 'settings-feedback bg-success bg-opacity-10 text-success border border-success border-opacity-25';
                     box.innerHTML = `
-                        <div class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-1"></i> ${data.message} (${data.duration}s)</div>
-                        <audio controls class="w-100 mt-1" style="height: 32px;" src="${data.audio_url}" autoplay></audio>
+                        <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-check me-1"></i> ${data.message} (${data.duration}s)</div>
+                        <audio controls class="w-100 mt-1" style="height: 30px;" src="${data.audio_url}" autoplay></audio>
                     `;
                 } else {
-                    box.className = 'mt-2 p-2 rounded small bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
+                    if (badge) {
+                        badge.className = 'settings-status-pill is-warn';
+                        badge.textContent = 'Offline';
+                    }
+                    box.className = 'settings-feedback bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
                     box.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${data.error}`;
                 }
             } catch (e) {
                 box.style.display = 'block';
-                box.className = 'mt-2 p-2 rounded small bg-danger bg-opacity-10 text-danger';
+                box.className = 'settings-feedback bg-danger bg-opacity-10 text-danger';
                 box.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${e.message}`;
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-play me-1"></i> តេស្តសំឡេង AI';
+                btn.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i> <span data-i18n="settings.test_voice">Test</span>';
             }
         }
 
@@ -2412,12 +2547,14 @@
             const resultBox = document.getElementById('testResultBox');
 
             if (!apiKey) {
-                alert('សូមបញ្ចូល Gemini API Key!');
+                resultBox.style.display = 'block';
+                resultBox.className = 'settings-feedback bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
+                resultBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> Please enter your Gemini API Key.';
                 return;
             }
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងធ្វើតេស្ត...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testing...';
             resultBox.style.display = 'none';
 
             try {
@@ -2430,28 +2567,30 @@
                 resultBox.style.display = 'block';
 
                 if (data.success) {
-                    resultBox.className = 'p-2 rounded mb-2 small bg-success bg-opacity-10 text-success border border-success border-opacity-25';
+                    resultBox.className = 'settings-feedback bg-success bg-opacity-10 text-success border border-success border-opacity-25';
                     resultBox.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> ${data.message}`;
                 } else {
-                    resultBox.className = 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25';
+                    resultBox.className = 'settings-feedback bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25';
                     resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${data.error}`;
                 }
             } catch (e) {
                 resultBox.style.display = 'block';
-                resultBox.className = 'p-2 rounded mb-2 small bg-danger bg-opacity-10 text-danger';
+                resultBox.className = 'settings-feedback bg-danger bg-opacity-10 text-danger';
                 resultBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${e.message}`;
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-vial me-1"></i> ធ្វើតេស្តសាកល្បង Gemini Connection';
+                btn.innerHTML = '<i class="fa-solid fa-bolt" aria-hidden="true"></i> <span data-i18n="settings.test_gemini">Test</span>';
             }
         }
 
         async function saveModalSettings() {
             const apiKey = document.getElementById('modalApiKey').value.trim();
             const model = document.getElementById('modalGeminiModel').value;
-            const voice = document.getElementById('modalDefaultVoice').value;
             const voxEndpoint = document.getElementById('modalVoxcpmEndpoint').value.trim();
-            const voxMode = document.getElementById('modalVoxcpmMode').value;
+            const saveBtn = document.getElementById('saveSettingsBtn');
+            const feedback = document.getElementById('settingsSaveFeedback');
+
+            if (saveBtn) saveBtn.disabled = true;
 
             try {
                 const res = await fetch('/api/settings', {
@@ -2460,19 +2599,29 @@
                     body: JSON.stringify({
                         gemini_api_key: apiKey,
                         gemini_model: model,
-                        default_narrator_voice: voice,
                         voxcpm_endpoint: voxEndpoint,
-                        voxcpm_mode: voxMode
+                        voxcpm_mode: 'api'
                     })
                 });
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('sidebarGeminiModel').textContent = model;
-                    closeSettingsModal();
-                    alert('ការកំណត់ត្រូវបានរក្សាទុកដោយជោគជ័យ!');
+                    const sidebarModel = document.getElementById('sidebarGeminiModel');
+                    if (sidebarModel) sidebarModel.textContent = model;
+                    if (feedback) {
+                        feedback.className = 'small fw-semibold text-success';
+                        feedback.textContent = 'Saved!';
+                        feedback.style.display = 'inline';
+                    }
+                    setTimeout(() => closeSettingsModal(), 450);
                 }
             } catch (e) {
-                alert('កំហុសក្នុងការរក្សាទុក៖ ' + e.message);
+                if (feedback) {
+                    feedback.className = 'small fw-semibold text-danger';
+                    feedback.textContent = 'Save failed: ' + e.message;
+                    feedback.style.display = 'inline';
+                }
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
             }
         }
 

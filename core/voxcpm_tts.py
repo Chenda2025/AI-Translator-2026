@@ -66,6 +66,8 @@ class VoxCPM2Engine:
         self.mode = mode or "api"
         self.device = device or "auto"
         self.logger = logger or (lambda msg: print(f"[VoxCPM2] {msg}"))
+        self._session = requests.Session()
+        self._ref_audio_cache: Dict[str, Tuple[str, str]] = {}
 
         # Default Voice Design Prompts for Khmer / Multilingual
         self.default_prompts = {
@@ -165,6 +167,46 @@ class VoxCPM2Engine:
 
         return status
 
+    def _prepare_ref_audio_b64(self, ref_audio_path: str) -> Tuple[Optional[str], str]:
+        """Trim & compress reference audio once (max 12s mono 24kHz MP3 ~60KB) and cache base64 in memory."""
+        import base64
+        ref_p = Path(ref_audio_path)
+        if not ref_p.exists():
+            return None, "wav"
+        cache_key = f"{ref_p.resolve()}:{ref_p.stat().st_mtime_ns}:{ref_p.stat().st_size}"
+        if cache_key in self._ref_audio_cache:
+            return self._ref_audio_cache[cache_key]
+
+        b64_data: Optional[str] = None
+        ext = ref_p.suffix.lstrip(".") or "wav"
+        tmp_mp3 = None
+        try:
+            import imageio_ffmpeg
+            ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+            tmp_mp3 = Path(tempfile.mktemp(suffix=".mp3"))
+            proc = subprocess.run(
+                [ffmpeg_exe, "-y", "-i", str(ref_p), "-t", "12", "-ac", "1", "-ar", "24000", "-b:a", "48k", str(tmp_mp3)],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20,
+            )
+            if proc.returncode == 0 and tmp_mp3.exists() and tmp_mp3.stat().st_size > 500:
+                b64_data = base64.b64encode(tmp_mp3.read_bytes()).decode("ascii")
+                ext = "mp3"
+                self.log(f"Optimized reference voice clip: {ref_p.stat().st_size // 1024}KB -> {tmp_mp3.stat().st_size // 1024}KB (12s mono)")
+        except Exception as opt_err:
+            self.log(f"Reference audio optimize skipped ({opt_err}), using original file.")
+        finally:
+            if tmp_mp3 and tmp_mp3.exists():
+                try:
+                    tmp_mp3.unlink()
+                except OSError:
+                    pass
+
+        if b64_data is None:
+            b64_data = base64.b64encode(ref_p.read_bytes()).decode("ascii")
+
+        self._ref_audio_cache[cache_key] = (b64_data, ext)
+        return b64_data, ext
+
     def _generate_via_api(
         self,
         text: str,
@@ -173,7 +215,7 @@ class VoxCPM2Engine:
         ref_audio_path: Optional[str] = None,
         speed: float = 1.0,
         output_file: Optional[Path] = None,
-        timeout: Union[int, float, Tuple[float, float]] = (2.5, 30.0),
+        timeout: Union[int, float, Tuple[float, float]] = (5.0, 90.0),
     ) -> Tuple[bool, Optional[Path], str]:
         """
         Generate audio by calling an OpenAI-compatible speech endpoint or VoxCPM endpoint.
@@ -189,6 +231,7 @@ class VoxCPM2Engine:
             "voice": voice,
             "speed": speed,
             "response_format": "mp3",
+            "inference_timesteps": 6,
         }
         
         if voice_prompt:
@@ -196,12 +239,13 @@ class VoxCPM2Engine:
             payload["voice_prompt"] = voice_prompt
 
         if ref_audio_path and Path(ref_audio_path).exists():
-            import base64
             ref_p = Path(ref_audio_path)
             payload["reference_audio"] = str(ref_p)
             try:
-                payload["reference_audio_b64"] = base64.b64encode(ref_p.read_bytes()).decode("ascii")
-                payload["reference_audio_ext"] = ref_p.suffix.lstrip(".") or "wav"
+                b64_data, ext = self._prepare_ref_audio_b64(str(ref_p))
+                if b64_data:
+                    payload["reference_audio_b64"] = b64_data
+                    payload["reference_audio_ext"] = ext
             except Exception as b64_err:
                 self.log(f"Warning encoding reference audio: {b64_err}")
 
@@ -213,7 +257,7 @@ class VoxCPM2Engine:
 
         try:
             self.log(f"Calling API {self.endpoint} for text: '{text[:40]}...' (voice: {voice})")
-            resp = requests.post(self.endpoint, json=payload, headers=headers, timeout=(5.0, 60.0))
+            resp = self._session.post(self.endpoint, json=payload, headers=headers, timeout=(5.0, 90.0))
             
             if resp.status_code == 200 and len(resp.content) > 1000:
                 target_file.parent.mkdir(parents=True, exist_ok=True)

@@ -806,6 +806,54 @@ async def _generate_edge_clips_async(
     return results
 
 
+def _group_segments_for_voxcpm(
+    segments: List[Dict[str, Any]],
+    voice_gender: str,
+    voice_age: str,
+    max_span_sec: float = 11.0,
+    max_gap_sec: float = 0.65,
+    max_chars: int = 220,
+) -> List[Dict[str, Any]]:
+    """
+    Merge adjacent short segments from the same speaker/age into natural spoken turns
+    so VoxCPM 2 makes ~3x fewer GPU calls while keeping accurate turn start/end timing.
+    """
+    groups: List[Dict[str, Any]] = []
+    for seg in segments:
+        text = (seg.get("translated_text") or "").strip()
+        if not text:
+            continue
+        spk = (seg.get("speaker") or "female").lower() if voice_gender == "auto" else voice_gender
+        age = (seg.get("age") or "adult").lower() if voice_age == "auto" else voice_age
+        start = float(seg.get("start") or 0.0)
+        end = float(seg.get("end") or start + 1.0)
+
+        if groups:
+            prev = groups[-1]
+            gap = start - prev["end"]
+            combined_span = end - prev["start"]
+            combined_text = prev["translated_text"] + " " + text
+            if (
+                prev["speaker"] == spk
+                and prev["age"] == age
+                and gap <= max_gap_sec
+                and combined_span <= max_span_sec
+                and len(combined_text) <= max_chars
+            ):
+                prev["end"] = end
+                prev["translated_text"] = combined_text
+                continue
+
+        groups.append({
+            "start": start,
+            "end": end,
+            "speaker": spk,
+            "age": age,
+            "translated_text": text,
+        })
+    return groups
+
+
 def _generate_voxcpm_clips(
     segments: List[Dict[str, Any]],
     voice_gender: str,
@@ -892,14 +940,19 @@ def synthesize_dubbed_track(
     with tempfile.TemporaryDirectory(prefix="vid_trans_tts_") as tmpdir:
         work_dir = Path(tmpdir)
         clip_paths: List[Optional[Path]] = []
+        active_segments: List[Dict[str, Any]] = segments
         used_voxcpm = False
 
         # Option A: VoxCPM 2 (if user selected voxcpm2 and server/local engine is available)
         if tts_engine == "voxcpm2" and voxcpm_engine is not None:
+            vox_groups = _group_segments_for_voxcpm(segments, voice_gender, voice_age)
             if progress_cb:
-                progress_cb(56, "Connecting to VoxCPM 2 for human-like voice synthesis...")
+                progress_cb(
+                    56,
+                    f"Connecting to VoxCPM 2 ({len(vox_groups)} grouped turns from {len(segments)} lines)...",
+                )
             clip_paths, used_voxcpm = _generate_voxcpm_clips(
-                segments=segments,
+                segments=vox_groups,
                 voice_gender=voice_gender,
                 voice_age=voice_age,
                 speed=speed,
@@ -908,9 +961,12 @@ def synthesize_dubbed_track(
                 ref_audio_path=ref_audio_path,
                 progress_cb=progress_cb,
             )
+            if used_voxcpm:
+                active_segments = vox_groups
 
         # Option B: Edge TTS (default or automatic fallback when VoxCPM 2 is offline)
         if not used_voxcpm:
+            active_segments = segments
             if progress_cb:
                 if tts_engine == "voxcpm2":
                     progress_cb(56, "VoxCPM 2 offline — using Edge TTS + Age Voice Shaping...")
@@ -924,12 +980,12 @@ def synthesize_dubbed_track(
             try:
                 asyncio.set_event_loop(loop)
                 clip_paths = loop.run_until_complete(
-                    _generate_edge_clips_async(segments, lang_voices, voice_gender, rate_str, pitch_str, work_dir, progress_cb)
+                    _generate_edge_clips_async(active_segments, lang_voices, voice_gender, rate_str, pitch_str, work_dir, progress_cb)
                 )
             finally:
                 loop.close()
 
-        last_end = max((s["end"] for s in segments), default=0.0)
+        last_end = max((s["end"] for s in active_segments), default=0.0)
         canvas_sec = max(total_duration_sec or 0.0, last_end + 0.5, 1.0)
         canvas = AudioSegment.silent(duration=int(canvas_sec * 1000), frame_rate=44100).set_channels(2)
 
@@ -947,7 +1003,7 @@ def synthesize_dubbed_track(
                 return idx_i, None
             wp = work_dir / f"seg_{idx_i:04d}.wav"
             try:
-                _decode_to_wav_ffmpeg(str(cp), str(wp), voice_age=_seg_age(segments[idx_i]))
+                _decode_to_wav_ffmpeg(str(cp), str(wp), voice_age=_seg_age(active_segments[idx_i]))
                 return idx_i, wp
             except Exception as e:
                 logger.warning(f"Failed to decode segment {idx_i}: {e}")
@@ -960,7 +1016,7 @@ def synthesize_dubbed_track(
 
         cursor_ms = 0
         mixed_count = 0
-        for idx, seg in enumerate(segments):
+        for idx, seg in enumerate(active_segments):
             clip_path = clip_paths[idx]
             wav_path = decoded_wavs.get(idx)
             if not clip_path or not wav_path or not wav_path.exists():
@@ -968,8 +1024,8 @@ def synthesize_dubbed_track(
 
             start_ms = max(int(seg["start"] * 1000), cursor_ms)
             next_start_ms = (
-                int(segments[idx + 1]["start"] * 1000)
-                if idx + 1 < len(segments)
+                int(active_segments[idx + 1]["start"] * 1000)
+                if idx + 1 < len(active_segments)
                 else int(canvas_sec * 1000)
             )
             slot_ms = max(600, next_start_ms - start_ms - 60)
