@@ -69,13 +69,6 @@ def generate_content_with_resilience(client, model: str, contents, config=None, 
         "gemini-3.6-flash",
         "gemini-3.5-flash",
         "gemini-3.7-flash",
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-1.5-flash",
-        "gemini-1.5-pro",
-        "gemini-2.5-pro",
-        "gemini-3.6-pro",
-        "gemini-3.5-pro",
     ]
     models_to_try = []
     for m in candidate_fallbacks:
@@ -90,7 +83,7 @@ def generate_content_with_resilience(client, model: str, contents, config=None, 
                 if m_idx > 0 and attempt == 1:
                     print(f"🔄 Trying alternative Gemini model: {current_model}")
                     if progress_callback:
-                        progress_callback(f"ម៉ូដែលមុនកំពុងមមាញឹក (503), កំពុងប្តូរទៅប្រើ {current_model}...")
+                        progress_callback(f"ម៉ូដែលមុនកំពុងមមាញឹក, កំពុងប្តូរទៅប្រើ {current_model}...")
 
                 call_kwargs = {"model": current_model, "contents": contents}
                 if config is not None:
@@ -112,11 +105,14 @@ def generate_content_with_resilience(client, model: str, contents, config=None, 
                 is_429 = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str or "quota" in err_str.lower()
 
                 if is_503 or is_429:
-                    wait_sec = attempt * 2
-                    print(f"⚠️ Gemini model {current_model} returned high demand/unavailable ({err_str[:100]}). Waiting {wait_sec}s (attempt {attempt}/{max_retries})...")
-                    if progress_callback:
-                        progress_callback(f"Gemini {current_model} កំពុងមមាញឹក (503 High Demand), កំពុងរង់ចាំ {wait_sec}s...")
-                    time.sleep(wait_sec)
+                    if attempt < max_retries:
+                        wait_sec = attempt * 2
+                        print(f"⚠️ Gemini model {current_model} returned high demand/quota ({err_str[:90]}). Waiting {wait_sec}s (attempt {attempt}/{max_retries})...")
+                        if progress_callback:
+                            progress_callback(f"Gemini {current_model} កំពុងមមាញឹក, កំពុងរង់ចាំ {wait_sec}s...")
+                        time.sleep(wait_sec)
+                    else:
+                        print(f"⚠️ Gemini model {current_model} returned high demand/quota ({err_str[:90]}). Moving to next model...")
                 else:
                     print(f"⚠️ Gemini model {current_model} error: {err_str[:150]}")
                     break

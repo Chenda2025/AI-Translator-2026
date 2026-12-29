@@ -348,16 +348,21 @@ Rules:
                     max_retries=1,
                     progress_callback=(lambda msg: progress_cb(42, msg)) if progress_cb else None,
                 )
-            except Exception:
-                gen_config.pop("thinking_config", None)
-                response, _used_model = generate_fn(
-                    client,
-                    fast_model,
-                    [media_part, prompt],
-                    config=gen_config,
-                    max_retries=1,
-                    progress_callback=(lambda msg: progress_cb(42, msg)) if progress_cb else None,
-                )
+            except Exception as inner_exc:
+                err_low = str(inner_exc).lower()
+                # Only retry without thinking_config if the API specifically rejected thinking_config
+                if "thinking" in err_low and "thinking_config" in gen_config:
+                    gen_config.pop("thinking_config", None)
+                    response, _used_model = generate_fn(
+                        client,
+                        fast_model,
+                        [media_part, prompt],
+                        config=gen_config,
+                        max_retries=1,
+                        progress_callback=(lambda msg: progress_cb(42, msg)) if progress_cb else None,
+                    )
+                else:
+                    raise
 
             raw_text = getattr(response, "text", "") or ""
             parsed = json.loads(_clean_json_text(raw_text))
@@ -375,6 +380,10 @@ Rules:
         except Exception as exc:
             last_exc = exc
             logger.warning(f"Chunk at {offset_sec:.1f}s attempt {parse_try + 1} failed: {exc}")
+            # Fail fast on quota/429/404 instead of retrying the same chunk
+            err_l = str(exc).lower()
+            if any(k in err_l for k in ("429", "resource_exhausted", "quota", "404", "not_found")):
+                break
     raise last_exc if last_exc else RuntimeError("Chunk transcription failed")
 
 
@@ -633,6 +642,9 @@ def _translate_items_resilient(
     return raw_items
 
 
+_WHISPER_MODEL_CACHE: Dict[str, Any] = {}
+
+
 def transcribe_and_translate_fallback(
     audio_path: str,
     source_lang: str,
@@ -644,7 +656,7 @@ def transcribe_and_translate_fallback(
     model: str = "gemini-3.6-flash",
     generate_fn: Optional[Callable] = None,
 ) -> Tuple[str, str, List[Dict[str, Any]]]:
-    """Local faster-whisper transcription + 3-tier resilient batch translation (uses FFmpeg PCM decode to avoid PyAV metadata_errors)."""
+    """Local faster-whisper transcription + fast batch translation (caches Whisper model in memory)."""
     import numpy as np
     from faster_whisper import WhisperModel
 
@@ -667,7 +679,10 @@ def transcribe_and_translate_fallback(
         raise RuntimeError(f"Failed to decode audio for Whisper fallback: {(proc.stderr or b'').decode('utf-8', errors='ignore')[-250:]}")
     audio_np = np.frombuffer(proc.stdout, dtype=np.float32)
 
-    whisper_model = WhisperModel("base", device="cpu", compute_type="int8")
+    whisper_model = _WHISPER_MODEL_CACHE.get("base_int8")
+    if whisper_model is None:
+        whisper_model = WhisperModel("base", device="cpu", compute_type="int8")
+        _WHISPER_MODEL_CACHE["base_int8"] = whisper_model
     lang_arg = None if source_lang == "auto" else source_lang
     seg_iter, info = whisper_model.transcribe(audio_np, language=lang_arg, vad_filter=True, beam_size=1)
     detected = getattr(info, "language", source_lang) or "auto"
@@ -681,12 +696,13 @@ def transcribe_and_translate_fallback(
     if not raw_items:
         raise RuntimeError("No speech detected in this video.")
 
+    # Skip Gemini text-only tier here since fallback was triggered by Gemini unavailability/quota; go straight to fast GTX batch
     raw_items = _translate_items_resilient(
         raw_items=raw_items,
         detected_lang=detected,
         target_lang=target_lang,
         speaking_style=speaking_style,
-        client=client,
+        client=None,
         model=model,
         generate_fn=generate_fn,
         progress_cb=progress_cb,
@@ -966,15 +982,20 @@ def synthesize_dubbed_track(
 
         # Option B: Edge TTS (default or automatic fallback when VoxCPM 2 is offline)
         if not used_voxcpm:
-            active_segments = segments
+            # Group tiny adjacent same-speaker segments so Edge TTS makes ~3x fewer requests (avoids Microsoft 1006 rate-limit storms)
+            active_segments = (
+                _group_segments_for_voxcpm(segments, voice_gender, voice_age, max_span_sec=10.0, max_gap_sec=0.55, max_chars=200)
+                if len(segments) > 20
+                else segments
+            )
             if progress_cb:
                 if tts_engine == "voxcpm2":
-                    progress_cb(56, "VoxCPM 2 offline — using Edge TTS + Age Voice Shaping...")
+                    progress_cb(56, f"VoxCPM 2 offline — using Edge TTS ({len(active_segments)} voice turns)...")
                 elif voice_gender == "auto":
-                    progress_cb(56, f"Generating multi-speaker AI voice ({lang_voices['female']} + {lang_voices['male']})...")
+                    progress_cb(56, f"Generating multi-speaker AI voice ({len(active_segments)} turns)...")
                 else:
                     voice_name = lang_voices.get(voice_gender, lang_voices["female"])
-                    progress_cb(56, f"Generating AI dubbed voice ({voice_name})...")
+                    progress_cb(56, f"Generating AI dubbed voice ({voice_name}, {len(active_segments)} turns)...")
 
             loop = asyncio.new_event_loop()
             try:
