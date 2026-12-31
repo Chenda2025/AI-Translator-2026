@@ -198,24 +198,42 @@ def ensure_pristine_mp4(input_file: Path, target_mp4: Path) -> Path:
     return input_file
 
 
+def detect_platform(url: str) -> str:
+    """Detect source platform from URL: youtube, tiktok, facebook, or other."""
+    u = (url or "").strip().lower()
+    if any(d in u for d in ("youtube.com", "youtu.be", "music.youtube.com")):
+        return "youtube"
+    if any(d in u for d in ("tiktok.com", "vm.tiktok.com", "vt.tiktok.com")):
+        return "tiktok"
+    if any(d in u for d in ("facebook.com", "fb.watch", "fb.com", "m.facebook.com")):
+        return "facebook"
+    return "other"
+
+
 def get_ydl_options(
     output_template: Optional[str] = None,
     requested_height: int = 1080,
     progress_hook: Optional[Callable[[Dict[str, Any]], None]] = None,
     tier_idx: int = 0,
     cookiefile: Optional[str] = None,
+    url: str = "",
 ) -> Dict[str, Any]:
     """
-    Generate resilient yt-dlp configuration options for a given tier.
+    Generate resilient yt-dlp configuration options for YouTube, TikTok, Facebook, and other sites.
     Uses res:{height} format_sort which targets the short dimension (e.g. 1080p),
     working flawlessly for both horizontal (16:9) and vertical (9:16) videos!
     """
+    platform = detect_platform(url) if url else "youtube"
     tier = DOWNLOAD_TIERS[min(tier_idx, len(DOWNLOAD_TIERS) - 1)]
     clients = tier.get("player_clients")
 
     res_sort = f"res:{requested_height}" if (requested_height and requested_height > 0) else "res"
     tier_format = tier.get("format", "bv*+ba/b")
     relaxed_sort = bool(tier.get("relaxed_sort", False))
+
+    if platform in ("tiktok", "facebook"):
+        # TikTok & Facebook serve direct H.264 MP4 or simple DASH streams; avoid HLS-only filter
+        tier_format = "bv*+ba/b/best" if tier_idx == 0 else "b[ext=mp4]/b/bv*+ba/best"
 
     opts: Dict[str, Any] = {
         "format": tier_format,
@@ -228,6 +246,7 @@ def get_ydl_options(
         "skip_unavailable_fragments": True,
         "buffersize": 1024 * 1024,
         "merge_output_format": "mp4",
+        "http_headers": {"User-Agent": DEFAULT_USER_AGENT},
         "postprocessor_args": {
             "merger": ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k"]
         },
@@ -244,20 +263,21 @@ def get_ydl_options(
             "abr",
         ]
 
-    if clients:
+    if platform == "youtube" and clients:
         opts["extractor_args"] = {"youtube": {"player_client": clients}}
 
     # Enable Deno / Node.js JS runtime + EJS solver for YouTube n-challenge / signature solving
-    js_runtimes: Dict[str, Any] = {}
-    deno_bin = shutil.which("deno") or ("/usr/local/bin/deno" if os.path.exists("/usr/local/bin/deno") else None)
-    node_bin = shutil.which("node") or ("/usr/local/bin/node" if os.path.exists("/usr/local/bin/node") else None) or ("/opt/homebrew/bin/node" if os.path.exists("/opt/homebrew/bin/node") else None)
-    if deno_bin:
-        js_runtimes["deno"] = {"path": deno_bin}
-    if node_bin:
-        js_runtimes["node"] = {"path": node_bin}
-    if js_runtimes:
-        opts["js_runtimes"] = js_runtimes
-        opts["remote_components"] = ["ejs:github"]
+    if platform == "youtube":
+        js_runtimes: Dict[str, Any] = {}
+        deno_bin = shutil.which("deno") or ("/usr/local/bin/deno" if os.path.exists("/usr/local/bin/deno") else None)
+        node_bin = shutil.which("node") or ("/usr/local/bin/node" if os.path.exists("/usr/local/bin/node") else None) or ("/opt/homebrew/bin/node" if os.path.exists("/opt/homebrew/bin/node") else None)
+        if deno_bin:
+            js_runtimes["deno"] = {"path": deno_bin}
+        if node_bin:
+            js_runtimes["node"] = {"path": node_bin}
+        if js_runtimes:
+            opts["js_runtimes"] = js_runtimes
+            opts["remote_components"] = ["ejs:github"]
 
     # Explicitly provide ffmpeg binary location to yt-dlp
     ffmpeg_bin = _resolve_ffmpeg_bin()
@@ -270,23 +290,26 @@ def get_ydl_options(
     if progress_hook:
         opts["progress_hooks"] = [progress_hook]
 
-    # Apply cookie file if present
-    cookie_path = cookiefile or find_cookie_file()
-    if cookie_path and os.path.exists(cookie_path):
-        opts["cookiefile"] = cookie_path
+    # Apply cookie file if present (mainly for YouTube bot bypass)
+    if platform == "youtube" or cookiefile:
+        cookie_path = cookiefile or find_cookie_file()
+        if cookie_path and os.path.exists(cookie_path):
+            opts["cookiefile"] = cookie_path
 
     return opts
 
 
 def extract_video_info(url: str, cookiefile: Optional[str] = None) -> Dict[str, Any]:
     """
-    Extract video metadata with automatic fallback across player clients.
+    Extract video metadata for YouTube, TikTok, Facebook, etc. with automatic fallback across tiers.
     Properly detects short dimension for portrait (9:16) and landscape (16:9) videos.
     """
     last_err = None
+    platform = detect_platform(url)
+    max_tiers = len(DOWNLOAD_TIERS) if platform == "youtube" else 2
 
-    for tier_idx in range(len(DOWNLOAD_TIERS)):
-        opts = get_ydl_options(tier_idx=tier_idx, cookiefile=cookiefile)
+    for tier_idx in range(max_tiers):
+        opts = get_ydl_options(tier_idx=tier_idx, cookiefile=cookiefile, url=url)
         opts["extract_flat"] = False
         opts["skip_download"] = True
         # Never fail metadata lookup due to format selector mismatch
@@ -315,8 +338,9 @@ def extract_video_info(url: str, cookiefile: Optional[str] = None) -> Dict[str, 
 
                 return {
                     "success": True,
-                    "title": info.get("title", "YouTube Video"),
-                    "uploader": info.get("uploader", "Unknown Uploader"),
+                    "platform": platform,
+                    "title": info.get("title", "Video"),
+                    "uploader": info.get("uploader") or info.get("channel") or platform.capitalize(),
                     "duration": info.get("duration", 0),
                     "thumbnail": info.get("thumbnail", ""),
                     "max_height": max_height,
@@ -326,7 +350,6 @@ def extract_video_info(url: str, cookiefile: Optional[str] = None) -> Dict[str, 
                 }
         except Exception as exc:
             last_err = exc
-            # If forbidden or blocked, continue to next client tier
             continue
 
     raise Exception(f"Failed to fetch video info: {last_err}")
@@ -341,21 +364,25 @@ def download_video(
     cookiefile: Optional[str] = None,
 ) -> Tuple[Path, Dict[str, Any]]:
     """
-    Download a YouTube video using progressive fallback tiers to completely eliminate HTTP 403 Forbidden.
+    Download a YouTube, TikTok, or Facebook video using progressive fallback tiers.
     Returns (actual_downloaded_file_path, video_info).
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     out_tmpl = str(output_dir / f"{output_filename_base}.%(ext)s")
+    platform = detect_platform(url)
+    max_tiers = len(DOWNLOAD_TIERS) if platform == "youtube" else 2
 
     last_error = None
 
-    for tier_idx, tier in enumerate(DOWNLOAD_TIERS):
+    for tier_idx in range(max_tiers):
+        tier = DOWNLOAD_TIERS[tier_idx]
         opts = get_ydl_options(
             output_template=out_tmpl,
             requested_height=requested_height,
             progress_hook=progress_hook,
             tier_idx=tier_idx,
             cookiefile=cookiefile,
+            url=url,
         )
 
         try:

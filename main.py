@@ -3609,7 +3609,160 @@ def youtube_start():
     )
     thread.start()
 
-    return jsonify({"task_id": task_id}) 
+    return jsonify({"task_id": task_id})
+
+
+@app.route("/api/youtube/batch-download", methods=["POST"])
+def youtube_batch_start():
+    """Start a multi-URL batch download supporting YouTube, TikTok, and Facebook."""
+    from core.youtube_downloader import detect_platform
+
+    data = request.json or {}
+    raw_urls = data.get("urls") or []
+    quality = str(data.get("quality", "1080"))
+
+    if isinstance(raw_urls, str):
+        raw_urls = [line.strip() for line in raw_urls.splitlines() if line.strip()]
+
+    urls = []
+    seen = set()
+    for u in raw_urls:
+        u = str(u or "").strip()
+        if u and u.startswith(("http://", "https://")) and u not in seen:
+            seen.add(u)
+            urls.append(u)
+        if len(urls) >= 20:
+            break
+
+    if not urls:
+        return jsonify({"success": False, "error": "Please provide at least one valid video URL."}), 400
+
+    cleanup_temp_folder()
+    cleanup_output_folder(keep_days=7)
+
+    batch_id = f"batch_{uuid.uuid4().hex[:10]}"
+    items = []
+    for idx, u in enumerate(urls):
+        item_id = f"{batch_id}_{idx:02d}"
+        platform = detect_platform(u)
+        TASKS[item_id] = {
+            "status": "queued",
+            "progress": 0,
+            "message": "Queued...",
+            "type": "youtube",
+            "url": u,
+            "platform": platform,
+            "created_at": datetime.now().isoformat(),
+        }
+        items.append({
+            "task_id": item_id,
+            "url": u,
+            "platform": platform,
+        })
+
+    TASKS[batch_id] = {
+        "status": "processing",
+        "type": "youtube_batch",
+        "quality": quality,
+        "items": items,
+        "created_at": datetime.now().isoformat(),
+    }
+
+    def _batch_worker():
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futs = [
+                pool.submit(youtube_download_task, it["task_id"], it["url"], quality)
+                for it in items
+            ]
+            for f in futs:
+                try:
+                    f.result()
+                except Exception:
+                    pass
+        TASKS[batch_id]["status"] = "done"
+
+    threading.Thread(target=_batch_worker, daemon=True).start()
+    return jsonify({"success": True, "batch_id": batch_id, "count": len(items)})
+
+
+@app.route("/api/youtube/batch-status/<batch_id>")
+def youtube_batch_status(batch_id):
+    batch = TASKS.get(batch_id)
+    if not batch or batch.get("type") != "youtube_batch":
+        return jsonify({"success": False, "status": "not_found"}), 404
+
+    item_views = []
+    done_count = 0
+    error_count = 0
+    total_pct = 0
+
+    for it in batch.get("items", []):
+        tid = it["task_id"]
+        t = TASKS.get(tid, {})
+        st = t.get("status", "queued")
+        pct = 100 if st == "done" else (0 if st == "queued" else int(t.get("progress", 0)))
+        if st == "done":
+            done_count += 1
+        elif st == "error":
+            error_count += 1
+        total_pct += pct
+
+        item_views.append({
+            "task_id": tid,
+            "url": it["url"],
+            "platform": it.get("platform", "other"),
+            "status": st,
+            "progress": pct,
+            "message": t.get("message", ""),
+            "title": t.get("title") or it["url"],
+            "resolution_str": t.get("resolution_str", ""),
+            "download_url": f"/api/youtube/download/{tid}" if st == "done" else None,
+        })
+
+    total = max(1, len(item_views))
+    overall_done = (done_count + error_count) >= len(item_views)
+    return jsonify({
+        "success": True,
+        "batch_id": batch_id,
+        "status": "done" if overall_done else "processing",
+        "progress": int(total_pct / total),
+        "done_count": done_count,
+        "error_count": error_count,
+        "total": len(item_views),
+        "zip_url": f"/api/youtube/batch-zip/{batch_id}" if done_count >= 1 else None,
+        "items": item_views,
+    })
+
+
+@app.route("/api/youtube/batch-zip/<batch_id>")
+def youtube_batch_zip(batch_id):
+    import zipfile
+
+    batch = TASKS.get(batch_id)
+    if not batch or batch.get("type") != "youtube_batch":
+        return jsonify({"error": "Batch not found"}), 404
+
+    zip_path = OUTPUT_FOLDER / f"{batch_id}_videos.zip"
+    added = 0
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as zf:
+        used_names = set()
+        for idx, it in enumerate(batch.get("items", [])):
+            t = TASKS.get(it["task_id"], {})
+            out = t.get("output")
+            if t.get("status") == "done" and out and Path(out).exists():
+                safe = re.sub(r"[^\w\-_. ]", "_", t.get("title") or f"video_{idx+1}")[:70].strip() or f"video_{idx+1}"
+                arcname = f"{idx+1:02d}_{safe}.mp4"
+                while arcname in used_names:
+                    arcname = f"{idx+1:02d}_{safe}_{added}.mp4"
+                used_names.add(arcname)
+                zf.write(out, arcname=arcname)
+                added += 1
+
+    if added == 0:
+        return jsonify({"error": "No completed videos to zip"}), 404
+
+    return send_file(zip_path, as_attachment=True, download_name=f"videos_{batch_id}.zip") 
 
 
 def youtube_download_task(task_id, url, quality):

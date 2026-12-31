@@ -814,6 +814,29 @@
             font-size: 0.72rem;
             color: var(--text-muted);
         }
+
+        .platform-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .plat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.69rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #FFFFFF;
+            color: #475569;
+        }
+
+        .plat-pill.yt { color: #DC2626; border-color: #FECACA; background: #FEF2F2; }
+        .plat-pill.tt { color: #0F172A; border-color: #CBD5E1; background: #F8FAFC; }
+        .plat-pill.fb { color: #1D4ED8; border-color: #BFDBFE; background: #EFF6FF; }
     </style>
 </head>
 
@@ -871,21 +894,26 @@
                         <span class="head-icon"><i class="fa-solid fa-link"></i></span>
                         <span data-i18n="yt.input_heading">Video Source</span>
                     </h2>
-                    <span class="badge rounded-pill text-bg-light border" style="font-size:0.72rem; font-weight:600; color:#475569;">MP4 • H.264</span>
+                    <div class="platform-badges">
+                        <span class="plat-pill yt"><i class="fa-brands fa-youtube"></i> YT</span>
+                        <span class="plat-pill tt"><i class="fa-brands fa-tiktok"></i> TikTok</span>
+                        <span class="plat-pill fb"><i class="fa-brands fa-facebook"></i> FB</span>
+                    </div>
                 </div>
 
                 <div class="card-body-pad">
-                    <!-- URL Input -->
+                    <!-- URL Input (YouTube, TikTok, Facebook) -->
                     <div>
-                        <label for="youtubeUrl" class="field-label" data-i18n="yt.url_label">YouTube Video or Shorts URL</label>
+                        <label for="youtubeUrl" class="field-label" data-i18n="yt.url_label">YouTube, TikTok, or Facebook URL</label>
                         <div class="url-bar">
-                            <i class="fa-brands fa-youtube url-lead"></i>
+                            <i class="fa-brands fa-youtube url-lead" id="singlePlatformIcon"></i>
                             <input
                                 type="url"
                                 id="youtubeUrl"
                                 data-i18n-placeholder="yt.url_placeholder"
-                                placeholder="https://www.youtube.com/watch?v=... or youtu.be/..."
+                                placeholder="Paste YouTube, TikTok, or Facebook link..."
                                 autocomplete="off"
+                                oninput="updateSinglePlatformIcon()"
                             >
                             <button type="button" class="btn-chip" onclick="pasteFromClipboard()" title="Paste">
                                 <i class="fa-regular fa-clipboard"></i>
@@ -933,9 +961,9 @@
                     <!-- 1. Empty State -->
                     <div class="empty-state" id="emptyState">
                         <div class="empty-icon">
-                            <i class="fa-brands fa-youtube"></i>
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
                         </div>
-                        <h6 data-i18n="yt.empty_title">Paste a YouTube link to start</h6>
+                        <h6 data-i18n="yt.empty_title">Paste a YouTube, TikTok, or Facebook link to start</h6>
                     </div>
 
                     <!-- 2. Video Preview -->
@@ -1025,6 +1053,31 @@
         let pollTimer = null;
         const recentDownloads = [];
 
+        function detectClientPlatform(url) {
+            const u = String(url || '').toLowerCase();
+            if (u.includes('tiktok.com')) return 'tiktok';
+            if (u.includes('facebook.com') || u.includes('fb.watch') || u.includes('fb.com')) return 'facebook';
+            if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+            return 'other';
+        }
+
+        function updateSinglePlatformIcon() {
+            const url = document.getElementById('youtubeUrl').value;
+            const icon = document.getElementById('singlePlatformIcon');
+            if (!icon) return;
+            const p = detectClientPlatform(url);
+            if (p === 'tiktok') {
+                icon.className = 'fa-brands fa-tiktok url-lead';
+                icon.style.color = '#0F172A';
+            } else if (p === 'facebook') {
+                icon.className = 'fa-brands fa-facebook url-lead';
+                icon.style.color = '#1D4ED8';
+            } else {
+                icon.className = 'fa-brands fa-youtube url-lead';
+                icon.style.color = '#EF4444';
+            }
+        }
+
         function t(key, fallback) {
             if (window.AppI18n && typeof window.AppI18n.t === 'function') {
                 const v = window.AppI18n.t(key);
@@ -1113,6 +1166,7 @@
                 const text = await navigator.clipboard.readText();
                 if (text && text.trim()) {
                     document.getElementById('youtubeUrl').value = text.trim();
+                    updateSinglePlatformIcon();
                     clearError();
                     fetchInfo();
                 }
@@ -1357,6 +1411,7 @@
         function resetAll() {
             if (pollTimer) clearInterval(pollTimer);
             document.getElementById('youtubeUrl').value = '';
+            updateSinglePlatformIcon();
             const player = document.getElementById('resultVideoPlayer');
             player.pause();
             player.removeAttribute('src');
